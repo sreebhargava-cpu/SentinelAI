@@ -1,5 +1,7 @@
 # Experiment 01: unseen Bot detection across CIC-IDS2017 capture days
 
+> **Audit correction: this is an exploratory, contaminated baseline.** Preparation version 1 let a conflicting test label remove a matching training vector. Test information could therefore influence the fitted model. The figures below preserve the historical run; they are not independent holdout evidence. Preparation version 2 fixes the dependency, with regression tests showing that changes to test labels/features cannot change prepared training bytes. This historical model is no longer selected automatically by the launcher. Friday morning has also been inspected and must not be reused as an untouched final test while guiding improvements.
+
 **Result: this baseline does not achieve useful unseen-Bot detection.** The hybrid detector identified **16 of 769 Bot flows (2.08%)**, while flagging **1,110 of 59,231 benign flows (1.87%)**. These are offline results on the deduplicated, sampled capture files described below.
 
 ## Source and provenance
@@ -69,9 +71,9 @@ Only one Heartbleed training example survived the uniform sample; this run suppo
 
 See [the real-data walkthrough](REAL_DATA.md) for the preparation and training commands. Use the supplied archive and the source hashes below, `--encoding cp1252`, `--max-train-rows 120000`, `--max-test-rows 60000`, and `--holdout-label Bot`. Source metadata can be recorded with `--source-name "CIC-IDS2017 (Kaggle mirror)" --source-url "https://www.kaggle.com/datasets/chethuhn/network-intrusion-dataset"`.
 
-The complete [machine-readable model record](../models/cic-kaggle-experiment-01.json) contains the preparation manifest, confusion matrices, class support, runtime versions, and seed. Model binary SHA-256: `c60d41d74c061b12bcf411f59e74295763851e761e4b09744eab9401af57ef38`. Training-data fingerprint: `e04cebe0504307db05fe221a4b045737341084a75a0fb510c4d708b1f09fbcca`.
+The complete [machine-readable model record](../models/cic-kaggle-experiment-01.json) contains the preparation manifest, confusion matrices, class support, runtime versions, and seed. Model binary SHA-256: `e93ec0c58c2e009b25557f11e2888f8bc31be95b460c269e75632bf52d16f980`. Training-data fingerprint: `e04cebe0504307db05fe221a4b045737341084a75a0fb510c4d708b1f09fbcca`.
 
-The trained binary remains local at `models/cic-kaggle-experiment-01.joblib` and is included in the local downloadable project package; it is not committed to GitHub. `start.cmd` selects it when present and no `SENTINEL_MODEL` override is set, using a separate experiment event database. Cloning GitHub alone does not download the trained binary; train it with the walkthrough. The hosted Site continues to use synthetic browser rules and does not run this Python model.
+The historical binary remains local at `models/cic-kaggle-experiment-01.joblib` and is retained in the local downloadable project package for explicit reproduction; it is not committed to GitHub. `start.cmd` does not select this preparation-v1 artifact automatically. Its parameters and numerical results are preserved, with an audit warning added to its metadata. Reproducing the original preparation/training requires the historical code at commit `f07f409`; the corrected training CLI rejects v1 manifests. Cloning GitHub alone does not download model binaries. The hosted Site continues to use synthetic browser rules and does not run this Python model.
 
 Source-file SHA-256 hashes:
 

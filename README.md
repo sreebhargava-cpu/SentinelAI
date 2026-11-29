@@ -16,7 +16,7 @@ powershell -ExecutionPolicy Bypass -File scripts/start.ps1
 
 Open **http://127.0.0.1:8765**. API documentation: **http://127.0.0.1:8765/docs**. Stop with Ctrl+C. The first startup trains a small synthetic model if `models/sentinel.joblib` is absent. The API starts with an empty event database; use **Start replay** or **Import flows** to populate it. The replay is generated traffic, not packet capture.
 
-When `models/cic-kaggle-experiment-01.joblib` is present, the Windows launcher selects that trained research baseline automatically unless `SENTINEL_MODEL` is set, and uses a separate experiment database. The local downloadable project package includes this artifact; GitHub excludes model binaries. Read [the first real-data experiment](docs/EXPERIMENT_01.md) before interpreting its predictions: it detected only 16 of 769 unseen Bot flows, so it does not demonstrate useful unseen-attack detection.
+The [first real-data experiment](docs/EXPERIMENT_01.md) is retained as an exploratory baseline: an audit found test-label-dependent cleaning in preparation version 1. The corrected version 2 keeps training selection independent of test labels/features. The Windows launcher no longer selects the historical version-1 artifact automatically. The local downloadable package retains it for explicit reproduction; GitHub excludes model binaries. Future artifacts at that path may be selected automatically only when their companion record declares preparation version 2 or later. This version check is a compatibility guard, not proof that an experiment is free of every leakage risk.
 
 ## What is built
 
@@ -33,6 +33,8 @@ The hosted static dashboard is an **illustrative browser demo**. It uses explici
 ## Train with real data
 
 For chunked cleaning, explicit capture splits, duplicate-feature checks, reproducible sampling, and a verified preparation manifest, follow [the real-data walkthrough](docs/REAL_DATA.md).
+
+For future improvements, use [the evaluation protocol](docs/EVALUATION_PROTOCOL.md): independent train/calibration/validation/final-test roles, training-only learned preprocessing, and no tuning against the already inspected Friday capture.
 
 Obtain CIC-IDS2017 from the official dataset page: https://www.unb.ca/cic/datasets/ids-2017.html. No real capture data is bundled or downloaded automatically. Put private datasets under `data/private/` (ignored by Git).
 

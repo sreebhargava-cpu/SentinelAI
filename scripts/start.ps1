@@ -19,11 +19,21 @@ Assert-Exit 'Dashboard build'
 $env:PYTHONPATH=Join-Path $projectRoot 'backend'
 $trainedModel=Join-Path $projectRoot 'models\cic-kaggle-experiment-01.joblib'
 if ([string]::IsNullOrWhiteSpace($env:SENTINEL_MODEL) -and (Test-Path -LiteralPath $trainedModel)) {
-    $env:SENTINEL_MODEL=$trainedModel
-    if ([string]::IsNullOrWhiteSpace($env:SENTINEL_DB)) {
-        $env:SENTINEL_DB=Join-Path $projectRoot 'data\cic-kaggle-experiment-01.sqlite3'
+    $modelRecordPath=[System.IO.Path]::ChangeExtension($trainedModel,'.json')
+    $eligible=$false
+    if (Test-Path -LiteralPath $modelRecordPath) {
+        $modelRecord=Get-Content -LiteralPath $modelRecordPath -Raw | ConvertFrom-Json
+        $eligible=($modelRecord.dataset_preparation.format_version -ge 2)
     }
-    Write-Host 'Using the CIC-IDS2017 Kaggle experiment model.' -ForegroundColor Green
+    if ($eligible) {
+        $env:SENTINEL_MODEL=$trainedModel
+        if ([string]::IsNullOrWhiteSpace($env:SENTINEL_DB)) {
+            $env:SENTINEL_DB=Join-Path $projectRoot 'data\cic-kaggle-experiment-01.sqlite3'
+        }
+        Write-Host 'Using the CIC-IDS2017 Kaggle experiment model.' -ForegroundColor Green
+    } else {
+        Write-Host 'Experiment 01 uses preparation v1 with a known leakage issue; defaulting to the synthetic demo. See docs/EXPERIMENT_01.md.' -ForegroundColor Yellow
+    }
 }
 Write-Host "`nSentinelAI: http://127.0.0.1:$Port | API docs: http://127.0.0.1:$Port/docs`n" -ForegroundColor Green
 & $pythonExe -m uvicorn sentinel.app:app --host 127.0.0.1 --port $Port

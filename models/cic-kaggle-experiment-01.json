@@ -367,10 +367,13 @@
     }
   },
   "evaluation_warnings": [
+    "Preparation v1 could remove training vectors based on conflicting test labels. Reprepare using v2 before training; do not use this historical run as an independent holdout benchmark.",
     "Only benign examples are present in the known-class test subset. This experiment does not evaluate recognition of known attack classes.",
     "The held-out Bot hybrid recall is only 16/769. This baseline does not demonstrate useful unseen-Bot detection.",
     "Only one Heartbleed example remains in the training sample; no reliable Heartbleed classification claim is supported.",
     "The archive is a user-supplied Kaggle mirror. Local SHA-256 hashes identify the exact files but were not verified against publisher checksums.",
     "Feature-vector deduplication and uniform sampling change the evaluated population; these rates do not describe an operational network."
-  ]
+  ],
+  "original_artifact_sha256": "c60d41d74c061b12bcf411f59e74295763851e761e4b09744eab9401af57ef38",
+  "audit_status": "Exploratory baseline: preparation v1 allowed test-label-dependent training selection; not independent holdout evidence."
 }

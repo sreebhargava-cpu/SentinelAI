@@ -22,6 +22,8 @@ def main():
     if args.dataset_manifest:
         if not args.train_csv or not args.test_csv: parser.error('--dataset-manifest requires both train/test CSV files')
         manifest=json.loads(args.dataset_manifest.read_text(encoding='utf-8'))
+        if manifest.get('format_version',0)<2:
+            parser.error('Preparation v1 can use test labels to alter training selection. Prepare a new experiment with v2 or later before training.')
         for split,path in [('train',args.train_csv),('test',args.test_csv)]:
             if file_sha256(path)!=manifest['outputs'][split]['sha256']:
                 parser.error(f'{split} CSV differs from its preparation manifest; prepare the experiment again.')

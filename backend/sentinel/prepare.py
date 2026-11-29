@@ -83,10 +83,10 @@ def prepare(train_paths, test_paths, output_dir, *, chunksize=50000, seed=42,
     output.mkdir(parents=True)
     database = output / '_preparation.sqlite3'
     connection = sqlite3.connect(database)
-    report = dict(format_version=1, created_at=datetime.now(timezone.utc).isoformat(), seed=seed,
+    report = dict(format_version=2, created_at=datetime.now(timezone.utc).isoformat(), seed=seed,
                   features=FEATURES, encoding=encoding, inputs=[], outputs={},
                   split_policy='Explicit input capture files; no random row split.',
-                  deduplication='SHA-256 of the ten normalized float64 model features. Training wins same-label cross-split overlap; all conflicting-label vectors are excluded.',
+                  deduplication='SHA-256 of ten normalized float64 features. Training conflicts use training labels only. Any test vector matching the training feature index is omitted, regardless of its label. Repeated test vectors retain the first occurrence without inspecting later labels.',
                   caveat='Matching model features do not prove the underlying full flows are duplicates. This conservative filter can remove legitimate repeated patterns. Capture independence must be checked by the researcher.')
     try:
         connection.execute('CREATE TABLE vectors (signature BLOB PRIMARY KEY, split TEXT, label TEXT, payload TEXT, source TEXT, priority TEXT, occurrences INTEGER DEFAULT 1, seen_train INTEGER, seen_test INTEGER, conflicted INTEGER DEFAULT 0)')
@@ -94,7 +94,8 @@ def prepare(train_paths, test_paths, output_dir, *, chunksize=50000, seed=42,
                     VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(signature) DO UPDATE SET
                     occurrences=occurrences+1, seen_train=MAX(seen_train,excluded.seen_train),
                     seen_test=MAX(seen_test,excluded.seen_test),
-                    conflicted=MAX(conflicted,CASE WHEN vectors.label<>excluded.label THEN 1 ELSE 0 END)'''
+                    conflicted=MAX(conflicted,CASE WHEN vectors.split='train' AND excluded.split='train'
+                        AND vectors.label<>excluded.label THEN 1 ELSE 0 END)'''
         for split, path, digest in inputs:
             counts = Counter(input_rows=0,valid_rows=0,invalid_rows=0); reasons = Counter()
             for raw in pd.read_csv(path, chunksize=chunksize, dtype=str, encoding=encoding):

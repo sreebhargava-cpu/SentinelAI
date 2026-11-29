@@ -32,7 +32,7 @@ If the CSV uses Windows-1252 text encoding, add `--encoding cp1252`. The default
 1. Hash each source file, reject the same path or identical file content across splits, and read bounded chunks (50,000 raw rows by default).
 2. Map the ten required features, convert CIC microsecond durations to milliseconds, and normalize `BENIGN` labels to `Benign`.
 3. Reject nonnumeric, nonfinite, negative, excessive, fractional-count, or unlabeled rows. Save per-file invalid-row counts and reasons. A row can have multiple invalid reasons, so those reason counts need not sum to the number rejected.
-4. Hash the normalized feature vector and deduplicate across chunks and files. Same-label vectors seen in training are omitted from test. All occurrences of feature vectors with conflicting labels are excluded from both splits.
+4. Hash the normalized feature vector and deduplicate across chunks and files. Exclude conflicting-label vectors within training using training labels only. Omit test vectors matching the training feature index regardless of the test label. Repeated test vectors retain their first occurrence; later test labels never decide which rows are retained. Version 2 of this policy prevents test-label conflicts from deleting training examples. Training-index overlap filtering is deliberately conservative, including vectors excluded from the eventual training sample.
 5. Optionally apply a reproducible uniform sample of unique feature vectors, without balancing or oversampling test classes. Rare labels may disappear in a small sample; the manifest records pre-sampling and sampled class counts. Remove the row limits for a full prepared experiment after checking resource needs.
 6. Save `train.csv`, `test.csv`, and `manifest.json`, including source and prepared-file SHA-256 hashes, label distributions, deduplication counts, selected limits, and seed.
 
@@ -54,6 +54,8 @@ Preparation uses a temporary SQLite index on disk rather than retaining every ra
 Check the manifest's label counts first: use the exact label your CSV contains. `--holdout-label Bot` ensures Bot is excluded even if you later add training captures containing that class. The explicit test file remains unchanged; excluded training attack examples are discarded rather than moved into test. If sampling removes every instance of the requested held-out class, use a larger sample or a full experiment.
 
 `--dataset-manifest` verifies the prepared-file hashes before training and embeds the preparation record in the model metadata. This verifies reproducibility of the supplied files, not their authenticity or independence. Without the flag, arbitrary CSVs still work and retain an unverified-provenance description.
+
+The training CLI rejects preparation-v1 manifests because that version could use test labels to alter training selection. Prepare into a new directory with version 2 or later. The original Friday-morning experiment is now exploratory; use [the revised evaluation protocol](EVALUATION_PROTOCOL.md) before designing further comparisons.
 
 The engine fits Random Forest on known training labels and Isolation Forest on a benign-only training subset, using a disjoint benign calibration subset for anomaly percentiles. No test rows fit either model or calibrate its threshold. Hyperparameter and threshold tuning should use a third, independent validation capture; do not repeatedly optimize against the final test capture.
 
