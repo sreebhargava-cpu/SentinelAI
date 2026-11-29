@@ -18,7 +18,7 @@ class Flow(BaseModel):
     dst_port: int = Field(ge=0, le=65535)
     src_ip: str = Field(default='unknown', max_length=100)
     dst_ip: str = Field(default='unknown', max_length=100)
-    protocol: Literal['TCP', 'UDP', 'ICMP', 'OTHER'] = 'TCP'
+    protocol: Literal['TCP', 'UDP', 'ICMP', 'OTHER'] = 'OTHER'
 
 class Batch(BaseModel):
     flows: list[Flow] = Field(min_length=1, max_length=2000)

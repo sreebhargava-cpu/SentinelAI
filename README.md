@@ -16,6 +16,8 @@ powershell -ExecutionPolicy Bypass -File scripts/start.ps1
 
 Open **http://127.0.0.1:8765**. API documentation: **http://127.0.0.1:8765/docs**. Stop with Ctrl+C. The first startup trains a small synthetic model if `models/sentinel.joblib` is absent. The API starts with an empty event database; use **Start replay** or **Import flows** to populate it. The replay is generated traffic, not packet capture.
 
+When `models/cic-kaggle-experiment-01.joblib` is present, the Windows launcher selects that trained research baseline automatically unless `SENTINEL_MODEL` is set, and uses a separate experiment database. The local downloadable project package includes this artifact; GitHub excludes model binaries. Read [the first real-data experiment](docs/EXPERIMENT_01.md) before interpreting its predictions: it detected only 16 of 769 unseen Bot flows, so it does not demonstrate useful unseen-attack detection.
+
 ## What is built
 
 - Overview with flow volume, suspicious traffic, attack distribution, and event drill-down.
@@ -65,6 +67,8 @@ All examples of the held-out attack are excluded from classifier training. With 
 | `dst_port` | Destination Port | integer 0–65535 |
 
 Training also needs `label` or `Label`. Optional `src_ip`, `dst_ip`, and `protocol` are metadata, excluded from training. Protocol values: TCP, UDP, ICMP, OTHER. Whitespace around CSV headers is stripped. Missing, fractional count, negative, NaN, or infinite feature values are rejected. Clean invalid capture rows explicitly and record how many were removed. Imports allow 2 MB / 2,000 rows per batch; large training CSVs are loaded into memory by the CLI.
+
+The Python API marks an unspecified protocol as `OTHER`; it does not infer TCP from the flow features. Dataset source names/URLs can be recorded with the training CLI's `--source-name` and `--source-url` flags. These declarations and local file hashes do not authenticate a dataset publisher.
 
 ## Scoring and explanations
 

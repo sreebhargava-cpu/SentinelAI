@@ -71,13 +71,15 @@ def test_api_workflow_and_persistence(trained,tmp_path):
         assert client.get('/api/missing').status_code==404
         flows=synthetic(3).drop(columns='label')
         assert client.post('/api/predict',json={'flows':flows.to_dict('records')}).status_code==200
+        feature_only=flows[FEATURES].iloc[[0]].to_dict('records')
+        assert client.post('/api/predict',json={'flows':feature_only}).json()[0]['protocol']=='OTHER'
         response=client.post('/api/import',content=flows.to_csv(index=False),headers={'Content-Type':'text/csv'})
         assert response.status_code==200 and len(response.json())==3
         assert client.post('/api/import',content='bad\n1').status_code==422
         assert client.post('/api/import',content=b'x'*2000001).status_code==413
         assert client.post('/api/predict',json={'flows':[{'duration_ms':-1}]}).status_code==422
     with TestClient(create_app(path,db)) as client:
-        assert len(client.get('/api/events').json())==18
+        assert len(client.get('/api/events').json())==19
         assert client.get('/api/feedback').json()[0]['status']=='resolved'
 
 def test_deterministic_training_fingerprint(trained):

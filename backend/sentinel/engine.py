@@ -2,6 +2,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 import hashlib
 import json
+import platform
+from importlib.metadata import version
 import joblib
 import numpy as np
 from sklearn.ensemble import IsolationForest, RandomForestClassifier
@@ -45,6 +47,8 @@ class Engine:
             train_rows=len(train),test_rows=len(test),benign_fit_rows=len(fit_benign),calibration_rows=len(calibration),
             classes=forest.classes_.tolist(),features=FEATURES,holdout=holdout,split=split,anomaly_threshold=.98,
             explanation_method='Benign median/IQR deviations; not SHAP',
+            runtime_python=platform.python_version(),
+            library_versions={name:version(name) for name in ['scikit-learn','numpy','pandas','joblib']},
             fingerprint=hashlib.sha256(train[FEATURES+['label']].to_csv(index=False).encode()).hexdigest())
         engine = cls(dict(forest=forest,isolation=isolation,reference=reference,baseline=baseline,spread=spread,metadata=meta))
         pred = forest.predict(np.log1p(test[FEATURES].to_numpy(dtype=float)))

@@ -77,6 +77,6 @@ $env:SENTINEL_MODEL='models/cic-experiment-01.joblib'
 powershell -ExecutionPolicy Bypass -File scripts/start.ps1
 ```
 
-Open `http://127.0.0.1:8765`, inspect Model lab, and import held-out flow batches. Model files are ignored by Git. Check generated JSON before choosing to publish an experiment report. Training on the publisher's real captures has not been completed yet; repository examples and smoke tests use synthetic data.
+Open `http://127.0.0.1:8765`, inspect Model lab, and import held-out flow batches. Model files are ignored by Git. Check generated JSON before choosing to publish an experiment report. The first experiment using a user-supplied Kaggle mirror has now completed; see [its results and limitations](EXPERIMENT_01.md). Unit tests continue to use synthetic data.
 
 Dataset citation: Iman Sharafaldin, Arash Habibi Lashkari, and Ali A. Ghorbani, “Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization,” ICISSP, 2018.
