@@ -1,0 +1,237 @@
+{
+  "train": {
+    "role": "train",
+    "files": [
+      {
+        "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+        "sha256": "52b8692ae8c7d2ed04671fe2b98335693c0a92c7ab157d8c8b534d6523080851",
+        "rows": 445909,
+        "valid_rows": 445892,
+        "rejected_rows": 17,
+        "rejection_reasons": {
+          "nonfinite_or_nonnumeric": 0,
+          "negative": 17,
+          "above_maximum": 0,
+          "fractional_count": 0,
+          "missing_label": 0
+        }
+      },
+      {
+        "file": "Wednesday-workingHours.pcap_ISCX.csv",
+        "sha256": "893c27dc968bf7a8adef1689f90be55ca4a4dc3088fb63d6ff247ac56856df2a",
+        "rows": 692703,
+        "valid_rows": 692682,
+        "rejected_rows": 21,
+        "rejection_reasons": {
+          "nonfinite_or_nonnumeric": 0,
+          "negative": 21,
+          "above_maximum": 0,
+          "fractional_count": 0,
+          "missing_label": 0
+        }
+      }
+    ],
+    "base_rejected": 38,
+    "overlap_removed": 0,
+    "duplicates_removed": 114093,
+    "rich_missing_cells": {
+      "fwd_length_min": 0,
+      "fwd_length_max": 0,
+      "fwd_length_mean": 0,
+      "fwd_length_std": 0,
+      "bwd_length_min": 0,
+      "bwd_length_max": 0,
+      "bwd_length_mean": 0,
+      "bwd_length_std": 0,
+      "packet_length_std": 0,
+      "iat_std_ms": 0,
+      "iat_min_ms": 1216,
+      "iat_max_ms": 0,
+      "fwd_iat_mean_ms": 0,
+      "fwd_iat_std_ms": 0,
+      "bwd_iat_mean_ms": 0,
+      "bwd_iat_std_ms": 0,
+      "fin_count": 0,
+      "psh_count": 0,
+      "ack_count": 0,
+      "urg_count": 0,
+      "fwd_header_bytes": 12,
+      "bwd_header_bytes": 5,
+      "init_window_fwd": 403381,
+      "init_window_bwd": 592074,
+      "active_mean_ms": 0,
+      "active_std_ms": 0,
+      "idle_mean_ms": 0,
+      "idle_std_ms": 0,
+      "active_fwd_packets": 0,
+      "min_segment_bytes": 12
+    },
+    "deduplication": "SHA-256 of the 40-field enriched raw feature contract, excluding labels. Training label conflicts resolved within training only. Later roles never update training selections. Cross-role overlap removed without consulting labels.",
+    "caveat": "Feature-vector equality is a proxy, not authenticated connection/session identity. File boundaries are the available capture-group proxy.",
+    "training_conflict_vectors": 73,
+    "candidate_label_counts": {
+      "Benign": 821570,
+      "DoS GoldenEye": 10286,
+      "DoS Hulk": 172777,
+      "DoS Slowhttptest": 5228,
+      "DoS slowloris": 5384,
+      "FTP-Patator": 5933,
+      "Heartbleed": 11,
+      "SSH-Patator": 3219
+    },
+    "rows": 120061,
+    "label_counts": {
+      "Benign": 60000,
+      "DoS Hulk": 30000,
+      "DoS GoldenEye": 10286,
+      "FTP-Patator": 5933,
+      "DoS slowloris": 5384,
+      "DoS Slowhttptest": 5228,
+      "SSH-Patator": 3219,
+      "Heartbleed": 11
+    },
+    "sha256": "7aed8cdf693a51c7e37debbb065683196d377ca2835590e5fa4cbbc1d709f9b1",
+    "file": "train.csv",
+    "sampling": "Per-class caps on training only; uniform seeded feature-vector sample for all other roles."
+  },
+  "calibration": {
+    "role": "calibration",
+    "files": [
+      {
+        "file": "Monday-WorkingHours.pcap_ISCX.csv",
+        "sha256": "852c4beb34eda186f32561fa79df7a0747e92e1a6535b01270820dd9ffe17f34",
+        "rows": 529918,
+        "valid_rows": 529903,
+        "rejected_rows": 15,
+        "rejection_reasons": {
+          "nonfinite_or_nonnumeric": 0,
+          "negative": 15,
+          "above_maximum": 0,
+          "fractional_count": 0,
+          "missing_label": 0
+        }
+      }
+    ],
+    "base_rejected": 15,
+    "overlap_removed": 14016,
+    "duplicates_removed": 16155,
+    "rich_missing_cells": {
+      "fwd_length_min": 0,
+      "fwd_length_max": 0,
+      "fwd_length_mean": 0,
+      "fwd_length_std": 0,
+      "bwd_length_min": 0,
+      "bwd_length_max": 0,
+      "bwd_length_mean": 0,
+      "bwd_length_std": 0,
+      "packet_length_std": 0,
+      "iat_std_ms": 0,
+      "iat_min_ms": 497,
+      "iat_max_ms": 0,
+      "fwd_iat_mean_ms": 0,
+      "fwd_iat_std_ms": 0,
+      "bwd_iat_mean_ms": 0,
+      "bwd_iat_std_ms": 0,
+      "fin_count": 0,
+      "psh_count": 0,
+      "ack_count": 0,
+      "urg_count": 0,
+      "fwd_header_bytes": 23,
+      "bwd_header_bytes": 17,
+      "init_window_fwd": 224495,
+      "init_window_bwd": 299094,
+      "active_mean_ms": 0,
+      "active_std_ms": 0,
+      "idle_mean_ms": 0,
+      "idle_std_ms": 0,
+      "active_fwd_packets": 0,
+      "min_segment_bytes": 23
+    },
+    "deduplication": "SHA-256 of the 40-field enriched raw feature contract, excluding labels. Training label conflicts resolved within training only. Later roles never update training selections. Cross-role overlap removed without consulting labels.",
+    "caveat": "Feature-vector equality is a proxy, not authenticated connection/session identity. File boundaries are the available capture-group proxy.",
+    "training_conflict_vectors": 0,
+    "candidate_label_counts": {
+      "Benign": 499732
+    },
+    "rows": 40000,
+    "label_counts": {
+      "Benign": 40000
+    },
+    "sha256": "7a42d750472168a9f53dfe19785f41d08f042d73c30e2d3eff631a0c4f7dbdf0",
+    "file": "calibration.csv",
+    "sampling": "Per-class caps on training only; uniform seeded feature-vector sample for all other roles."
+  },
+  "validation": {
+    "role": "validation",
+    "files": [
+      {
+        "file": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+        "sha256": "d67066211fb1689c78406f1506f4c44704ecb92088353d5c96d96d6474eb819d",
+        "rows": 170366,
+        "valid_rows": 170355,
+        "rejected_rows": 11,
+        "rejection_reasons": {
+          "nonfinite_or_nonnumeric": 0,
+          "negative": 11,
+          "above_maximum": 0,
+          "fractional_count": 0,
+          "missing_label": 0
+        }
+      }
+    ],
+    "base_rejected": 11,
+    "overlap_removed": 13643,
+    "duplicates_removed": 1023,
+    "rich_missing_cells": {
+      "fwd_length_min": 0,
+      "fwd_length_max": 0,
+      "fwd_length_mean": 0,
+      "fwd_length_std": 0,
+      "bwd_length_min": 0,
+      "bwd_length_max": 0,
+      "bwd_length_mean": 0,
+      "bwd_length_std": 0,
+      "packet_length_std": 0,
+      "iat_std_ms": 0,
+      "iat_min_ms": 252,
+      "iat_max_ms": 0,
+      "fwd_iat_mean_ms": 0,
+      "fwd_iat_std_ms": 0,
+      "bwd_iat_mean_ms": 0,
+      "bwd_iat_std_ms": 0,
+      "fin_count": 0,
+      "psh_count": 0,
+      "ack_count": 0,
+      "urg_count": 0,
+      "fwd_header_bytes": 0,
+      "bwd_header_bytes": 0,
+      "init_window_fwd": 81911,
+      "init_window_bwd": 102373,
+      "active_mean_ms": 0,
+      "active_std_ms": 0,
+      "idle_mean_ms": 0,
+      "idle_std_ms": 0,
+      "active_fwd_packets": 0,
+      "min_segment_bytes": 0
+    },
+    "deduplication": "SHA-256 of the 40-field enriched raw feature contract, excluding labels. Training label conflicts resolved within training only. Later roles never update training selections. Cross-role overlap removed without consulting labels.",
+    "caveat": "Feature-vector equality is a proxy, not authenticated connection/session identity. File boundaries are the available capture-group proxy.",
+    "training_conflict_vectors": 0,
+    "candidate_label_counts": {
+      "Benign": 153546,
+      "Web Attack \u00ef\u00bf\u00bd Brute Force": 1470,
+      "Web Attack \u00ef\u00bf\u00bd Sql Injection": 21,
+      "Web Attack \u00ef\u00bf\u00bd XSS": 652
+    },
+    "rows": 60000,
+    "label_counts": {
+      "Benign": 59191,
+      "Web Attack \u00ef\u00bf\u00bd Brute Force": 567,
+      "Web Attack \u00ef\u00bf\u00bd XSS": 234,
+      "Web Attack \u00ef\u00bf\u00bd Sql Injection": 8
+    },
+    "sha256": "f16a5f8c56b3eaa911617e66565931bb5f176d7373338f7f9227e3921fbe7927",
+    "file": "validation.csv",
+    "sampling": "Per-class caps on training only; uniform seeded feature-vector sample for all other roles."
+  }
+}

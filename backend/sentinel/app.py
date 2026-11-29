@@ -6,20 +6,32 @@ import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, create_model
 from .schema import Batch, Review, Replay, FEATURES
 from .dataset import normalize, synthetic
 from .engine import Engine
 from .store import Store
+from .rich_features import EXTRA_SPECS, canonical_rich
+from .schema import Flow
+
+EnrichedFlow=create_model('EnrichedFlow',__base__=Flow,**{
+    name:(float|None,Field(default=None,ge=spec[2],le=spec[3])) for name,spec in EXTRA_SPECS.items()})
+
+class IngestionBatch(BaseModel):
+    flows:list[EnrichedFlow]=Field(min_length=1,max_length=2000)
 
 ROOT=Path(__file__).resolve().parents[2]
 
 def create_app(model_path=None,db_path=None):
+    explicit_model=model_path is not None or bool(os.getenv('SENTINEL_MODEL'))
     model=Path(model_path or os.getenv('SENTINEL_MODEL',ROOT/'models/sentinel.joblib'))
     db=Path(db_path or os.getenv('SENTINEL_DB',ROOT/'data/events.sqlite3'))
 
     @asynccontextmanager
     async def lifespan(app):
         if not model.exists():
+            if explicit_model:
+                raise RuntimeError('Configured model artifact is missing; train or supply it before starting the API.')
             Engine.train(synthetic()).save(model)
         app.state.engine=Engine.load(model)
         app.state.store=Store(db)
@@ -35,16 +47,39 @@ def create_app(model_path=None,db_path=None):
     def models():
         return app.state.engine.artifact['metadata']
 
+    @app.get('/api/contract')
+    def contract():
+        meta=app.state.engine.artifact['metadata']
+        return {'required_features':meta.get('raw_features_required',FEATURES),
+                'requires_enriched':meta.get('requires_enriched',False),
+                'synthetic_replay_supported':not meta.get('requires_enriched',False)}
+
     @app.get('/api/events')
     def events():
         return app.state.store.list()
 
     @app.post('/api/predict')
-    def predict(batch:Batch):
-        return app.state.store.add(app.state.engine.predict([f.model_dump() for f in batch.flows]))
+    def predict(batch:IngestionBatch):
+        required=app.state.engine.artifact['metadata'].get('raw_features_required',FEATURES)
+        enriched=app.state.engine.artifact['metadata'].get('requires_enriched',False)
+        if enriched:
+            for flow in batch.flows:
+                missing=[name for name in required if name not in flow.model_fields_set]
+                if missing: raise HTTPException(422,'This model requires enriched measurements: '+', '.join(missing))
+        flows=[]
+        for flow in batch.flows:
+            values=flow.model_dump()
+            if not enriched: values={key:value for key,value in values.items() if key not in EXTRA_SPECS}
+            flows.append(values)
+        try:
+            return app.state.store.add(app.state.engine.predict(flows))
+        except ValueError as error:
+            raise HTTPException(422,str(error)) from error
 
     @app.post('/api/replay')
     def replay(body:Replay):
+        if app.state.engine.artifact['metadata'].get('requires_enriched'):
+            raise HTTPException(422,'Synthetic replay does not provide enriched measurements. Import capture CSV flows for this model.')
         flows=synthetic(body.count,int(np.random.default_rng().integers(0,2**31))).drop(columns='label').to_dict('records')
         result=app.state.engine.predict(flows)
         for row in result: row['source']='synthetic-replay'
@@ -58,10 +93,17 @@ def create_app(model_path=None,db_path=None):
             if size>2_000_000: raise HTTPException(413,'CSV exceeds 2 MB; split into smaller batches.')
             chunks.append(chunk)
         try:
-            frame=normalize(pd.read_csv(io.BytesIO(b''.join(chunks))))
+            raw=pd.read_csv(io.BytesIO(b''.join(chunks)))
+            enriched=app.state.engine.artifact['metadata'].get('requires_enriched',False)
+            if enriched:
+                frame,_,_=canonical_rich(raw,require_label=False)
+                if len(frame)!=len(raw): raise ValueError('Invalid base measurements in CSV; no rows were imported.')
+            else:
+                frame=normalize(raw)
             if len(frame)>2000: raise ValueError('Import supports at most 2,000 rows per batch.')
-            records=[{k:row[k] for k in FEATURES+['src_ip','dst_ip','protocol'] if k in row and pd.notna(row[k])} for row in frame.to_dict('records')]
-            batch=Batch(flows=records)
+            keys=(FEATURES+list(EXTRA_SPECS) if enriched else FEATURES)+['src_ip','dst_ip','protocol']
+            records=[{k:(row[k] if pd.notna(row[k]) else None) for k in keys if k in row} for row in frame.to_dict('records')]
+            batch=IngestionBatch(flows=records)
         except (ValueError,UnicodeError, pd.errors.ParserError) as exc:
             raise HTTPException(422,str(exc)) from exc
         return predict(batch)

@@ -17,6 +17,20 @@ if (!(Test-Path -LiteralPath 'node_modules')) {
 npm.cmd run build
 Assert-Exit 'Dashboard build'
 $env:PYTHONPATH=Join-Path $projectRoot 'backend'
+$improvedModel=Join-Path $projectRoot 'models\sentinel-v3.joblib'
+if ([string]::IsNullOrWhiteSpace($env:SENTINEL_MODEL) -and (Test-Path -LiteralPath $improvedModel)) {
+    $recordPath=[System.IO.Path]::ChangeExtension($improvedModel,'.json')
+    if (Test-Path -LiteralPath $recordPath) {
+        $improvedRecord=Get-Content -LiteralPath $recordPath -Raw | ConvertFrom-Json
+        if ($improvedRecord.engine_type -eq 'research_v3' -and $improvedRecord.evaluation_stage -eq 'evaluated_once_after_freeze') {
+            $env:SENTINEL_MODEL=$improvedModel
+            if ([string]::IsNullOrWhiteSpace($env:SENTINEL_DB)) {
+                $env:SENTINEL_DB=Join-Path $projectRoot 'data\sentinel-v3.sqlite3'
+            }
+            Write-Host 'Using the frozen capture-experiment model. Review its recorded validation and final metrics.' -ForegroundColor Green
+        }
+    }
+}
 $trainedModel=Join-Path $projectRoot 'models\cic-kaggle-experiment-01.joblib'
 if ([string]::IsNullOrWhiteSpace($env:SENTINEL_MODEL) -and (Test-Path -LiteralPath $trainedModel)) {
     $modelRecordPath=[System.IO.Path]::ChangeExtension($trainedModel,'.json')

@@ -1,0 +1,242 @@
+{
+  "format_version": 3,
+  "frozen_at": "2026-11-29T11:20:17.261301+00:00",
+  "selected": "rich_no_port_hgb_if",
+  "protocol_sha256": "42d6bc456900e05673c947d6e82ea34f72250464032c55e9f2c65a08d46e1814",
+  "preparation_sha256": "c45e691805fd673b61af5aa5e19c6237a44862b253b254a8bb56e63c718ada12",
+  "feature_index_sha256": "b81e2531c2dcf6e03c8b96239e75f549d0862993ee982d6ffb5c3da093c674d6",
+  "validation_comparison_sha256": "0cea54cdddadd6313a8a26112497ae314053199651f33ecd43d7468d3db3e8b0",
+  "artifacts": [
+    {
+      "name": "compact_rf_if",
+      "feature_count": 10,
+      "metrics": {
+        "rows": 60000,
+        "label_counts": {
+          "Benign": 59191,
+          "Web Attack \u00ef\u00bf\u00bd Brute Force": 567,
+          "Web Attack \u00ef\u00bf\u00bd Sql Injection": 8,
+          "Web Attack \u00ef\u00bf\u00bd XSS": 234
+        },
+        "precision": 0.15616045845272206,
+        "recall": 0.13473423980222496,
+        "f1": 0.14465826144658261,
+        "macro_attack_recall": 0.2887159137159137,
+        "benign_false_positive_rate": 0.009950837120508186,
+        "average_precision": 0.06763250687082248,
+        "confusion_labels": [
+          "Benign",
+          "Attack"
+        ],
+        "confusion_matrix": [
+          [
+            58602,
+            589
+          ],
+          [
+            700,
+            109
+          ]
+        ],
+        "per_attack": {
+          "Web Attack \u00ef\u00bf\u00bd Brute Force": {
+            "rows": 567,
+            "recall": 0.14285714285714285,
+            "known_to_classifier": false
+          },
+          "Web Attack \u00ef\u00bf\u00bd Sql Injection": {
+            "rows": 8,
+            "recall": 0.625,
+            "known_to_classifier": false
+          },
+          "Web Attack \u00ef\u00bf\u00bd XSS": {
+            "rows": 234,
+            "recall": 0.09829059829059829,
+            "known_to_classifier": false
+          }
+        },
+        "threshold": 1.1392458612515983,
+        "decision_rule": "score > threshold"
+      },
+      "artifact": "compact_rf_if.joblib",
+      "sha256": "dd30b43e5db35a32b288613311c4ad9b55c896ca53b1dcf9827b8f03089482c7"
+    },
+    {
+      "name": "rich_rf_if",
+      "feature_count": 46,
+      "metrics": {
+        "rows": 60000,
+        "label_counts": {
+          "Benign": 59191,
+          "Web Attack \u00ef\u00bf\u00bd Brute Force": 567,
+          "Web Attack \u00ef\u00bf\u00bd Sql Injection": 8,
+          "Web Attack \u00ef\u00bf\u00bd XSS": 234
+        },
+        "precision": 0.3214695752009185,
+        "recall": 0.34610630407911,
+        "f1": 0.3333333333333333,
+        "macro_attack_recall": 0.479683896350563,
+        "benign_false_positive_rate": 0.009984626041121117,
+        "average_precision": 0.25457433938015595,
+        "confusion_labels": [
+          "Benign",
+          "Attack"
+        ],
+        "confusion_matrix": [
+          [
+            58600,
+            591
+          ],
+          [
+            529,
+            280
+          ]
+        ],
+        "per_attack": {
+          "Web Attack \u00ef\u00bf\u00bd Brute Force": {
+            "rows": 567,
+            "recall": 0.3386243386243386,
+            "known_to_classifier": false
+          },
+          "Web Attack \u00ef\u00bf\u00bd Sql Injection": {
+            "rows": 8,
+            "recall": 0.75,
+            "known_to_classifier": false
+          },
+          "Web Attack \u00ef\u00bf\u00bd XSS": {
+            "rows": 234,
+            "recall": 0.3504273504273504,
+            "known_to_classifier": false
+          }
+        },
+        "threshold": 1.0059319013301045,
+        "decision_rule": "score > threshold"
+      },
+      "artifact": "rich_rf_if.joblib",
+      "sha256": "ad5fe751da0e5c50e542355ec6e39a99d0e4f61657df87505caf3eaa5309d821"
+    },
+    {
+      "name": "rich_no_port_rf_if",
+      "feature_count": 45,
+      "metrics": {
+        "rows": 60000,
+        "label_counts": {
+          "Benign": 59191,
+          "Web Attack \u00ef\u00bf\u00bd Brute Force": 567,
+          "Web Attack \u00ef\u00bf\u00bd Sql Injection": 8,
+          "Web Attack \u00ef\u00bf\u00bd XSS": 234
+        },
+        "precision": 0.11526946107784432,
+        "recall": 0.09517923362175525,
+        "f1": 0.10426540284360189,
+        "macro_attack_recall": 0.2246416135305024,
+        "benign_false_positive_rate": 0.009984626041121117,
+        "average_precision": 0.08615007730753642,
+        "confusion_labels": [
+          "Benign",
+          "Attack"
+        ],
+        "confusion_matrix": [
+          [
+            58600,
+            591
+          ],
+          [
+            732,
+            77
+          ]
+        ],
+        "per_attack": {
+          "Web Attack \u00ef\u00bf\u00bd Brute Force": {
+            "rows": 567,
+            "recall": 0.09700176366843033,
+            "known_to_classifier": false
+          },
+          "Web Attack \u00ef\u00bf\u00bd Sql Injection": {
+            "rows": 8,
+            "recall": 0.5,
+            "known_to_classifier": false
+          },
+          "Web Attack \u00ef\u00bf\u00bd XSS": {
+            "rows": 234,
+            "recall": 0.07692307692307693,
+            "known_to_classifier": false
+          }
+        },
+        "threshold": 1.0506520100912808,
+        "decision_rule": "score > threshold"
+      },
+      "artifact": "rich_no_port_rf_if.joblib",
+      "sha256": "f2e53b02d2b7388be51da871ba0e75e03badfbe667a1e3ff166b1bf3d1b4ce63"
+    },
+    {
+      "name": "rich_no_port_hgb_if",
+      "feature_count": 45,
+      "metrics": {
+        "rows": 60000,
+        "label_counts": {
+          "Benign": 59191,
+          "Web Attack \u00ef\u00bf\u00bd Brute Force": 567,
+          "Web Attack \u00ef\u00bf\u00bd Sql Injection": 8,
+          "Web Attack \u00ef\u00bf\u00bd XSS": 234
+        },
+        "precision": 0.49226804123711343,
+        "recall": 0.7082818294190358,
+        "f1": 0.580841358337557,
+        "macro_attack_recall": 0.7624530818975264,
+        "benign_false_positive_rate": 0.009984626041121117,
+        "average_precision": 0.4800808271169807,
+        "confusion_labels": [
+          "Benign",
+          "Attack"
+        ],
+        "confusion_matrix": [
+          [
+            58600,
+            591
+          ],
+          [
+            236,
+            573
+          ]
+        ],
+        "per_attack": {
+          "Web Attack \u00ef\u00bf\u00bd Brute Force": {
+            "rows": 567,
+            "recall": 0.7072310405643739,
+            "known_to_classifier": false
+          },
+          "Web Attack \u00ef\u00bf\u00bd Sql Injection": {
+            "rows": 8,
+            "recall": 0.875,
+            "known_to_classifier": false
+          },
+          "Web Attack \u00ef\u00bf\u00bd XSS": {
+            "rows": 234,
+            "recall": 0.7051282051282052,
+            "known_to_classifier": false
+          }
+        },
+        "threshold": 1.092873039799012,
+        "decision_rule": "score > threshold"
+      },
+      "artifact": "rich_no_port_hgb_if.joblib",
+      "sha256": "cc5ae6ec9ddef0353c3ec6aa041ee073fb85997e7bf42ea198e2919954756b85"
+    }
+  ],
+  "final_source": [
+    {
+      "file": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+      "sha256": "6ff1580f5f81c0ae28a26f7631721018577f5f7c5e0feac28b795fcfe7b411ee"
+    }
+  ],
+  "final_limit": 80000,
+  "note": "All models and thresholds are frozen before final rows/labels are parsed. Selection uses validation only.",
+  "prediction_code_sha256": {
+    "rich_features.py": "9a49a19dc34b483659ddd67c61b8495ed2cfec159c15f45ad26881e80bea5278",
+    "research_model.py": "33302746b28941c5362b7727c2fbaf876d8cbff167c78969de9c965caca04b88",
+    "research_data.py": "319be303cce0a676162cf5ea4dc4930dbc1024ff7dd42cbc6eb39ee8df225206"
+  },
+  "code_audit_added_at": "2026-11-29T11:21:14.435408+00:00",
+  "code_audit_note": "Code-integrity guard added during development after candidate fitting. No selected model, threshold, scoring function, feature transformation, or final data access changed."
+}

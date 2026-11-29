@@ -118,4 +118,8 @@ class Engine:
     @classmethod
     def load(cls,path):
         # Only load artifacts that you trained yourself; joblib is executable serialization.
-        return cls(joblib.load(path))
+        artifact=joblib.load(path)
+        if artifact.get('engine_type')=='research_v3':
+            from .research_model import ResearchEngine
+            return ResearchEngine(artifact)
+        return cls(artifact)
