@@ -92,7 +92,8 @@ def test_rich_artifact_api_contract_and_csv_roundtrip(tmp_path):
         response=client.post('/api/import',content=sample.to_csv(index=False),headers={'Content-Type':'text/csv'})
         assert response.status_code==200,response.text
         assert len(response.json())==5
-        assert all(row['provenance'].startswith('CIC-IDS2017') and row['src_ip']=='unknown' for row in response.json())
+        assert all(row['provenance'].startswith('CIC-IDS2017') for row in response.json())
+        assert [row['src_ip'] for row in response.json()]==sample.src_ip.tolist()
         invalid=sample.drop(columns=['idle_mean_ms'])
         assert client.post('/api/import',content=invalid.to_csv(index=False)).status_code==422
         assert len(client.get('/api/events').json())==5
@@ -106,6 +107,19 @@ def test_missing_configured_model_is_not_replaced_by_demo(tmp_path):
         with TestClient(create_app(path,tmp_path/'events.sqlite3')):
             pass
     assert not path.exists()
+
+
+def test_port_free_model_predictions_ignore_port_and_metadata():
+    train=rich_sample(250,61);cal=rich_sample(100,62);cal['label']='Benign'
+    validation=rich_sample(100,63)
+    engine=ResearchEngine.fit(train,cal,CANDIDATES[2],trees=10)
+    engine.select_threshold(validation)
+    original=validation[RAW_FEATURES].iloc[[1]].to_dict('records')[0]
+    changed={**original,'dst_port':65535,'src_ip':'different-metadata','capture_file':'not-a-predictor'}
+    predictions=engine.predict([original,changed])
+    assert predictions[0]['hybrid_score']==predictions[1]['hybrid_score']
+    assert predictions[0]['confidence']==predictions[1]['confidence']
+    assert predictions[0]['prediction']==predictions[1]['prediction']
 
 
 def test_frozen_final_capture_cannot_be_evaluated_twice(tmp_path,monkeypatch):
