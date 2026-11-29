@@ -36,6 +36,8 @@ The hosted static dashboard is an **illustrative browser demo**. It uses explici
 
 ## Train with real data
 
+The latest [XGBoost and compatibility enhancements](docs/XGBOOST_ENHANCEMENTS.md) add training-only balanced weights, versioned feature transforms, and a correctly specified 210-combination ensemble search. These are implementation improvements; no new independent detection gain is claimed. Historical experiments retain their original results and configurations.
+
 For chunked cleaning, explicit capture splits, duplicate-feature checks, reproducible sampling, and a verified preparation manifest, follow [the real-data walkthrough](docs/REAL_DATA.md).
 
 For future improvements, use [the evaluation protocol](docs/EVALUATION_PROTOCOL.md): independent train/calibration/validation/final-test roles, training-only learned preprocessing, and no tuning against the already inspected Friday capture.

@@ -12,15 +12,18 @@ from .rich_features import model_matrix,log_transform
 class AutoencoderEngine(ResearchEngine):
     @classmethod
     def fit_benign(cls,train,calibration,reference_classifier,iterations=60):
-        matrix=model_matrix(train.loc[train.label.eq('Benign')],'rich_no_port')
+        if not calibration.label.eq('Benign').all():
+            raise ValueError('Calibration must be benign only.')
+        transform_version=reference_classifier.artifact['metadata'].get('feature_transform_version',1)
+        matrix=model_matrix(train.loc[train.label.eq('Benign')],'rich_no_port',transform_version)
         transform=Pipeline([('log',FunctionTransformer(log_transform)),
             ('imputer',SimpleImputer(strategy='median',add_indicator=True,keep_empty_features=True)),('scale',StandardScaler())])
         encoded=transform.fit_transform(matrix)
-        effective_batch=min(256, max(32, len(encoded)))
+        effective_batch=min(256, len(encoded))
         network=MLPRegressor(hidden_layer_sizes=(32,8,32),activation='relu',solver='adam',batch_size=effective_batch,
             max_iter=iterations,early_stopping=False,learning_rate_init=.001,tol=1e-4,n_iter_no_change=8,random_state=42)
         network.fit(encoded,encoded)
-        cal_matrix=model_matrix(calibration,'rich_no_port');cal_encoded=transform.transform(cal_matrix)
+        cal_matrix=model_matrix(calibration,'rich_no_port',transform_version);cal_encoded=transform.transform(cal_matrix)
         errors=np.mean((network.predict(cal_encoded)-cal_encoded)**2,axis=1)
         reference=np.sort(errors);center=float(np.median(reference));scale=max(float(np.quantile(reference,.99)-center),1e-6)
         meta=copy.deepcopy(reference_classifier.artifact['metadata'])
@@ -33,7 +36,7 @@ class AutoencoderEngine(ResearchEngine):
             baseline=reference_classifier.artifact['baseline'],spread=reference_classifier.artifact['spread'],threshold=None,metadata=meta))
 
     def components(self,frame):
-        matrix=model_matrix(frame,'rich_no_port');encoded=self.artifact['transform'].transform(matrix)
+        matrix=model_matrix(frame,'rich_no_port',self.artifact['metadata'].get('feature_transform_version',1));encoded=self.artifact['transform'].transform(matrix)
         error=np.mean((self.artifact['network'].predict(encoded)-encoded)**2,axis=1)
         score=(error-self.artifact['error_center'])/self.artifact['error_scale']
         # Keep nonnegative component scores to define a stable convex mixture.

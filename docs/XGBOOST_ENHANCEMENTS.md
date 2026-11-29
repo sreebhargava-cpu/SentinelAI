@@ -1,0 +1,15 @@
+# XGBoost training and artifact compatibility
+
+This update strengthens the training implementation added in commit `b3ccbb3`. It does not introduce a newly evaluated security model or change the published failed Bot-transfer result.
+
+- New classifiers record feature transformation version 2: packet/byte ratios divide by a denominator floored at 1. Historical artifacts without a version retain version 1, which divides by total plus 1. Inference, explanations, calibration, and benign reconstruction use the artifact's version. Unsupported versions fail explicitly. Artifacts fitted using the intermediate, unversioned `b3ccbb3` formulas must be retrained or independently audited and explicitly versioned; missing metadata cannot identify their training semantics.
+- XGBoost receives balanced sample weights computed from training labels alone, routed through the fitted pipeline. Calibration and evaluation never recompute class weights or refit the model. This is a candidate configuration, not evidence that balancing improves detection.
+- The wrapper uses scikit-learn classifier mixin ordering and XGBoost histogram trees. XGBoost is pinned to 3.4.1; newly fitted candidate metadata records its installed version, estimator parameters, class-balancing policy, and feature version.
+- The known-Bot ensemble protocol derives its grid specification from the candidate count: six classifier candidates plus one autoencoder give 210 nonnegative quarter-step combinations. A direct composition generator enumerates only valid combinations and preserves the historical order and tie-breaking. Historical experiment JSON remains unchanged.
+- Autoencoder batches cannot exceed the training sample count, and calibration explicitly requires benign labels.
+
+Validation: 35 backend tests pass. Regression checks cover historical/versioned feature semantics, missing-version dispatch after serialization, training-only XGBoost weights, classifier identification, and exact grid enumeration/order/count. A separate compatibility check loaded the original v5 artifact with code from `62fc245` and the enhanced code: classifications and risk matched on 20 development-example flows; all numeric outputs agreed within 1e-12. This is compatibility evidence, not a new final evaluation.
+
+Use commit `62fc245` to reproduce the original historical experiment configuration. Current training uses the expanded candidate set and revised features, so a new run needs a new protocol/output directory and another untouched final capture. The already inspected 2018 Bot capture cannot establish independent improvement. The local package continues to include the original research-only v5 model, with its failed-check notice and unchanged parameters.
+
+Implementation references: [scikit-learn classifier mixins](https://scikit-learn.org/stable/modules/generated/sklearn.base.ClassifierMixin.html), [training sample weights](https://scikit-learn.org/stable/modules/generated/sklearn.utils.class_weight.compute_sample_weight.html), and [XGBoost fitting API](https://xgboost.readthedocs.io/en/stable/python/python_api.html).

@@ -91,3 +91,15 @@ def test_autoencoder_uses_only_benign_training_preprocessing():
     scores,percentiles,probs=model.components(validation)
     assert np.isfinite(scores).all() and probs.shape==(30,len(reference.artifact['metadata']['classes']))
     np.testing.assert_array_equal(before,model.artifact['transform'].named_steps['imputer'].statistics_)
+
+
+def test_simplex_grid_matches_original_order_and_protocol_counts():
+    import itertools
+    from sentinel.robust import weight_grid,grid_spec
+    from sentinel.research_model import CANDIDATES
+    for count in (1,4,5,7):
+        old=[np.array(row)/4 for row in itertools.product(range(5),repeat=count) if sum(row)==4]
+        new=list(weight_grid(count))
+        np.testing.assert_array_equal(new,old)
+        assert len(new)==grid_spec(count)['combinations']
+    assert grid_spec(len(CANDIDATES)+1)['combinations']==210

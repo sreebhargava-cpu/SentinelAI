@@ -11,7 +11,7 @@ import pandas as pd
 from .prepare import file_sha256
 from .research_data import prepare_role
 from .research_model import CANDIDATES, ResearchEngine
-from .rich_features import RAW_FEATURES, FEATURE_SETS
+from .rich_features import RAW_FEATURES, FEATURE_SETS, FEATURE_TRANSFORM_VERSION
 
 CAPTURES={
     'train':['Tuesday-WorkingHours.pcap_ISCX.csv','Wednesday-workingHours.pcap_ISCX.csv'],
@@ -38,7 +38,7 @@ def fit_experiment(raw_dir,output_dir,*,trees=140,boost_iterations=150,benign_ca
     hashes=[item['sha256'] for values in sources.values() for item in values]
     if len(hashes)!=len(set(hashes)): raise ValueError('The same source bytes occur in multiple capture roles.')
     protocol=dict(format_version=3,created_at=datetime.now(timezone.utc).isoformat(),seed=42,
-        sources=sources,raw_features=RAW_FEATURES,feature_sets=FEATURE_SETS,candidates=CANDIDATES,
+        sources=sources,raw_features=RAW_FEATURES,feature_sets=FEATURE_SETS,candidates=CANDIDATES,feature_transform_version=FEATURE_TRANSFORM_VERSION,
         trees=trees,boost_iterations=boost_iterations,training_benign_cap=benign_cap,training_attack_cap=attack_cap,
         calibration_limit=calibration_limit,validation_limit=validation_limit,final_limit=final_limit,
         validation_false_positive_budget=.01,decision_rule='score > threshold',

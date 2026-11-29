@@ -159,3 +159,54 @@ def test_xgboost_candidate_fits_and_predicts(tmp_path):
     loaded=Engine.load(path)
     assert isinstance(loaded,ResearchEngine)
     assert loaded.artifact['metadata']['classifier_name']=='xgboost'
+
+
+def test_feature_versions_preserve_legacy_ratios_and_zero_counts():
+    from sentinel.rich_features import FEATURE_SETS
+    frame=rich_sample(3,91)
+    frame['fwd_packets']=[1,0,9];frame['bwd_packets']=[1,0,1]
+    frame['fwd_bytes']=[10,0,90];frame['bwd_bytes']=[10,0,10]
+    old=model_matrix(frame,'rich',1);new=model_matrix(frame,'rich',2)
+    column=FEATURE_SETS['rich'].index('fwd_packet_fraction')
+    np.testing.assert_allclose(old[:,column],[1/3,0,9/11])
+    np.testing.assert_allclose(new[:,column],[.5,0,.9])
+    np.testing.assert_array_equal(model_matrix(frame,'rich'),old)
+    assert np.isfinite(new[:,column]).all()
+    with pytest.raises(ValueError,match='Unsupported feature transform'):
+        model_matrix(frame,'rich',99)
+
+
+def test_unversioned_artifacts_dispatch_legacy_transform_after_loading(tmp_path,monkeypatch):
+    train=rich_sample(160,92);cal=rich_sample(50,93);cal['label']='Benign'
+    engine=ResearchEngine.fit(train,cal,CANDIDATES[1],trees=5)
+    assert engine.artifact['metadata'].pop('feature_transform_version')==2
+    path=tmp_path/'unversioned.joblib';engine.save(path)
+    seen=[]
+    def recording_matrix(frame,feature_set,transform_version=1):
+        seen.append(transform_version)
+        return model_matrix(frame,feature_set,transform_version)
+    monkeypatch.setattr('sentinel.research_model.model_matrix',recording_matrix)
+    loaded=Engine.load(path);loaded.select_threshold(cal)
+    loaded.predict(train[RAW_FEATURES].head(3).to_dict('records'))
+    assert seen and set(seen)=={1}
+
+
+def test_xgboost_weights_are_training_only_and_estimator_is_classifier(monkeypatch):
+    from sklearn.base import is_classifier,clone
+    from sklearn.utils.class_weight import compute_sample_weight
+    from sentinel.research_model import WrappedXGB
+    assert is_classifier(clone(WrappedXGB()))
+    captured=[];original=WrappedXGB.fit
+    def record(self,X,y,sample_weight=None):
+        captured.append(np.asarray(sample_weight).copy())
+        return original(self,X,y,sample_weight=sample_weight)
+    monkeypatch.setattr(WrappedXGB,'fit',record)
+    train=rich_sample(180,94);cal=rich_sample(50,95);cal['label']='Benign'
+    spec=next(c for c in CANDIDATES if c['classifier']=='xgboost')
+    engine=ResearchEngine.fit(train,cal,spec,trees=5,boost_iterations=3)
+    np.testing.assert_array_equal(captured[0],compute_sample_weight('balanced',train.label))
+    assert len(np.unique(captured[0]))>1
+    engine.select_threshold(cal);engine.evaluate(rich_sample(30,96))
+    assert len(captured)==1
+    assert 'xgboost' in engine.artifact['metadata']['library_versions']
+    assert engine.artifact['metadata']['feature_transform_version']==2

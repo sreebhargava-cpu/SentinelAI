@@ -1,5 +1,7 @@
 # Validation record — 29 November 2026
 
+Latest source enhancement: **35 backend tests pass** with pinned XGBoost 3.4.1. Regression checks verify training-only balanced XGBoost weights, classifier tags, historical feature-version dispatch, and exact ensemble-grid enumeration. A comparison against commit `62fc245` on 20 development-example flows preserved the original v5 classifications/risk, with numeric outputs agreeing within 1e-12. Two expected warnings remain (Starlette/httpx deprecation and the deliberately two-epoch autoencoder test). No final capture was reopened. See `docs/XGBOOST_ENHANCEMENTS.md`.
+
 Environment: Windows, Python 3.14, Node 24.15.0, npm 11.12.1.
 
 - `npm ci` / dependency installation: succeeded; npm reported zero known vulnerabilities at installation.

@@ -2,7 +2,7 @@
 import argparse
 import copy
 from datetime import datetime,timezone
-import itertools
+from math import comb
 import json
 from pathlib import Path
 import shutil
@@ -38,11 +38,29 @@ class RobustEngine(ResearchEngine):
         return contributions.sum(axis=1),anomaly,probs
 
 
+def weight_grid(member_count, units=4):
+    """Yield simplex points in the historical lexicographic order without 5**N trials."""
+    if member_count < 1 or units < 1:
+        raise ValueError('Positive member count and grid units required.')
+    def compositions(remaining, count):
+        if count == 1:
+            yield (remaining,)
+        else:
+            for value in range(remaining + 1):
+                for tail in compositions(remaining-value, count-1):
+                    yield (value,)+tail
+    for values in compositions(units, member_count):
+        yield np.asarray(values,dtype=float)/units
+
+
+def grid_spec(member_count):
+    return dict(member_count=member_count,units=4,step=.25,
+                combinations=comb(member_count+3,4),sum=1)
+
+
 def score_grid(group_scores,group_labels,normalizers,classes,budget=.01):
     trials=[]
-    for integers in itertools.product(range(5),repeat=len(normalizers)):
-        if sum(integers)!=4:continue
-        weights=np.array(integers,dtype=float)/4
+    for weights in weight_grid(len(normalizers)):
         scores={name:matrix@weights for name,matrix in group_scores.items()}
         threshold=max(choose_threshold(scores[name][np.asarray(group_labels[name])=='Benign'],budget) for name in scores)
         metrics={name:detection_metrics(group_labels[name],values,threshold,classes) for name,values in scores.items()}
@@ -74,7 +92,7 @@ def fit_robust(previous_run,raw_2017,final_manifest,output_dir):
         calibration='Reuse their independent Monday-2017 benign references.',
         development=['Thursday-2017 Web Attacks','Friday-2017 DDoS (failed experiment-02 final)','Friday-morning-2017 Bot (previously inspected exploratory data)'],
         final_source=source_manifest,source_models=[dict(name=row['name'],sha256=row['sha256']) for row in specs],
-        weights='All 70 nonnegative five-member weight tuples on a .25 grid summing to 1.',
+        weights=grid_spec(len(specs)+1),
         autoencoder=dict(name='benign_autoencoder',features='rich_no_port',training='Benign Tue/Wed only',
             preprocessing='Training-benign signed log1p, median imputation, missing indicators, standard scaling.',
             hidden_layers=[32,8,32],epochs=60,early_stopping=False,calibration='Independent Monday benign reconstruction errors.'),

@@ -65,14 +65,20 @@ def canonical_rich(frame, require_label=True):
     return base, reasons, missing_cells
 
 
-def model_matrix(frame, feature_set):
+FEATURE_TRANSFORM_VERSION = 2
+
+
+def model_matrix(frame, feature_set, transform_version=1):
+    """Unversioned historical artifacts retain the original smoothed ratios."""
+    if transform_version not in (1, 2):
+        raise ValueError(f"Unsupported feature transform version: {transform_version}")
     missing=[name for name in RAW_FEATURES if name not in frame]
     if feature_set!='compact' and missing: raise ValueError('Missing enriched flow measurements: '+', '.join(missing))
     result=frame.copy()
     total=result.fwd_packets+result.bwd_packets
     byte_total=result.fwd_bytes+result.bwd_bytes
-    safe_total = np.maximum(total, 1)
-    safe_byte_total = np.maximum(byte_total, 1)
+    safe_total = total + 1 if transform_version == 1 else np.maximum(total, 1)
+    safe_byte_total = byte_total + 1 if transform_version == 1 else np.maximum(byte_total, 1)
     result['packet_rate_per_ms']=total/result.duration_ms.clip(lower=.001)
     result['byte_rate_per_ms']=byte_total/result.duration_ms.clip(lower=.001)
     result['fwd_packet_fraction']=result.fwd_packets/safe_total

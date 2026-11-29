@@ -6,6 +6,7 @@ import platform
 import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, ClassifierMixin
+from sklearn.utils.class_weight import compute_sample_weight
 from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier, IsolationForest
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
@@ -13,7 +14,7 @@ from sklearn.preprocessing import FunctionTransformer
 from sklearn.metrics import average_precision_score, confusion_matrix, precision_recall_fscore_support
 from .engine import Engine
 from .schema import FEATURES
-from .rich_features import RAW_FEATURES, FEATURE_SETS, model_matrix, log_transform
+from .rich_features import RAW_FEATURES, FEATURE_SETS, model_matrix, log_transform, FEATURE_TRANSFORM_VERSION
 
 try:
     import xgboost as xgb
@@ -22,7 +23,7 @@ except ImportError:
     XGBOOST_AVAILABLE = False
 
 
-class WrappedXGB(BaseEstimator, ClassifierMixin):
+class WrappedXGB(ClassifierMixin, BaseEstimator):
     def __init__(self, n_estimators=150, max_depth=6, learning_rate=0.08, subsample=0.8, colsample_bytree=0.8, random_state=42):
         self.n_estimators = n_estimators
         self.max_depth = max_depth
@@ -41,6 +42,7 @@ class WrappedXGB(BaseEstimator, ClassifierMixin):
             colsample_bytree=self.colsample_bytree,
             random_state=self.random_state,
             eval_metric='mlogloss' if len(self.classes_) > 2 else 'logloss',
+            tree_method='hist',
             n_jobs=-1
         )
         self.clf_.fit(X, y_enc, sample_weight=sample_weight)
@@ -96,20 +98,26 @@ class ResearchEngine(Engine):
         if train.label.nunique()<2 or train.label.eq('Benign').sum()<40:
             raise ValueError('Training requires benign flows and at least one attack class.')
         if not calibration.label.eq('Benign').all(): raise ValueError('Calibration must be benign only.')
-        feature_set=spec['feature_set']; matrix=model_matrix(train,feature_set)
-        cal_matrix=model_matrix(calibration,feature_set)
+        feature_set=spec['feature_set']; matrix=model_matrix(train,feature_set,FEATURE_TRANSFORM_VERSION)
+        cal_matrix=model_matrix(calibration,feature_set,FEATURE_TRANSFORM_VERSION)
         if spec['classifier']=='random_forest':
             estimator=RandomForestClassifier(n_estimators=trees,min_samples_leaf=2,class_weight='balanced_subsample',random_state=seed,n_jobs=-1)
         elif spec['classifier']=='xgboost':
             if not XGBOOST_AVAILABLE: raise RuntimeError('xgboost is required for this candidate.')
             estimator=WrappedXGB(n_estimators=boost_iterations,max_depth=6,learning_rate=.08,subsample=.8,colsample_bytree=.8,random_state=seed)
-        else:
+        elif spec['classifier']=='hist_gradient_boosting':
             estimator=HistGradientBoostingClassifier(max_iter=boost_iterations,max_leaf_nodes=31,min_samples_leaf=20,learning_rate=.07,
                 l2_regularization=1,class_weight='balanced',early_stopping=False,random_state=seed)
+        else:
+            raise ValueError('Unknown classifier: '+spec['classifier'])
         def pipeline(model):
             return Pipeline([('log',FunctionTransformer(log_transform)),
                 ('imputer',SimpleImputer(strategy='median',add_indicator=True,keep_empty_features=True)),('model',model)])
-        classifier=pipeline(estimator); classifier.fit(matrix,train.label)
+        classifier=pipeline(estimator)
+        fit_options={}
+        if spec['classifier']=='xgboost':
+            fit_options['model__sample_weight']=compute_sample_weight('balanced',train.label)
+        classifier.fit(matrix,train.label,**fit_options)
         benign=train.label.eq('Benign').to_numpy()
         isolation=pipeline(IsolationForest(n_estimators=trees,contamination='auto',random_state=seed,n_jobs=-1))
         isolation.fit(matrix[benign])
@@ -129,11 +137,14 @@ class ResearchEngine(Engine):
             benign_fit_rows=int(benign.sum()),classes=classes,features=FEATURE_SETS[feature_set],
             raw_features_required=required,requires_enriched=feature_set!='compact',feature_set=feature_set,
             preprocessing='Fixed signed log1p; median imputation and missingness indicators fitted independently inside each training pipeline.',
+            feature_transform_version=FEATURE_TRANSFORM_VERSION,
+            class_balancing='training-only balanced sample weights' if spec['classifier']=='xgboost' else ('balanced_subsample' if spec['classifier']=='random_forest' else 'balanced'),
+            estimator_parameters=estimator.get_params(),
             trees=trees,boost_iterations=boost_iterations,holdout='DDoS label (related DoS labels occur in training)',
             explanation_method='Training benign median/IQR deviations, not causal attribution or SHAP.',
             split='Tue/Wed training; Monday benign calibration; Thursday morning validation; Friday afternoon DDoS final capture, opened only after selection freeze.',
             fingerprint=hashlib.sha256(train[RAW_FEATURES+['label']].to_csv(index=False).encode()).hexdigest(),
-            runtime_python=platform.python_version(),library_versions={name:version(name) for name in ['scikit-learn','numpy','pandas','joblib']},
+            runtime_python=platform.python_version(),library_versions={name:version(name) for name in (['scikit-learn','numpy','pandas','joblib']+(['xgboost'] if spec['classifier']=='xgboost' else []))},
             evaluation_warnings=['Capture filenames provide a day-group proxy; the machine-learning CSVs do not authenticate independent sessions.',
                 'The final DDoS label is absent from training, but related DoS behaviors are present. This is not proof of zero-day or unseen-family detection.',
                 'Feature-vector decontamination and sampling alter the evaluated population. No improved Bot-detection claim is supported.'])
@@ -144,7 +155,7 @@ class ResearchEngine(Engine):
             baseline=median,spread=spread,metadata=metadata,threshold=None))
 
     def components(self,frame):
-        values=model_matrix(frame,self.artifact['feature_set'])
+        values=model_matrix(frame,self.artifact['feature_set'],self.artifact['metadata'].get('feature_transform_version',1))
         probabilities=self.artifact['classifier'].predict_proba(values)
         classes=self.artifact['classifier'].classes_.tolist()
         attack=1-probabilities[:,classes.index('Benign')]
@@ -175,7 +186,7 @@ class ResearchEngine(Engine):
             if missing: raise ValueError('This model requires enriched measurements: '+', '.join(missing))
         frame=pd.DataFrame(flows)
         scores,anomalies,probs=self.components(frame)
-        values=model_matrix(frame,self.artifact['feature_set']);classes=self.artifact['classifier'].classes_
+        values=model_matrix(frame,self.artifact['feature_set'],self.artifact['metadata'].get('feature_transform_version',1));classes=self.artifact['classifier'].classes_
         threshold=self.artifact['threshold']; output=[]
         for i,flow in enumerate(flows):
             flagged=bool(scores[i]>threshold); known=str(classes[probs[i].argmax()])

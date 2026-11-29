@@ -14,8 +14,8 @@ from .prepare import file_sha256
 from .research import write_json
 from .research_data import prepare_role
 from .research_model import CANDIDATES,ResearchEngine,choose_threshold
-from .rich_features import FEATURES,RAW_FEATURES,FEATURE_SETS
-from .robust import RobustEngine,score_grid,code_hashes
+from .rich_features import FEATURES,RAW_FEATURES,FEATURE_SETS,FEATURE_TRANSFORM_VERSION
+from .robust import RobustEngine,score_grid,code_hashes,grid_spec
 
 
 def fit_known_bot(previous_run,raw_2017,source_manifest,output_dir):
@@ -38,7 +38,7 @@ def fit_known_bot(previous_run,raw_2017,source_manifest,output_dir):
         development=['Re-decontaminated Thursday Web capture','Re-decontaminated Friday DDoS capture'],
         final_source=source,candidates=CANDIDATES,
         autoencoder=dict(features='rich_no_port',hidden=[32,8,32],epochs=60,early_stopping=False,fit='Benign training only'),
-        combination_grid='70 convex five-member weight tuples, .25 grid, sum 1.',
+        combination_grid=grid_spec(len(CANDIDATES)+1),feature_transform_version=FEATURE_TRANSFORM_VERSION,
         normalizers='Maximum benign 99th-percentile strict threshold across the two development groups; floor .05.',
         selection='Maximize worst-capture macro attack recall at <=1% benign FPR in every development group; ties by mean macro recall, lower FPR, fewer members, fixed grid order.',
         final_limit=80000,
