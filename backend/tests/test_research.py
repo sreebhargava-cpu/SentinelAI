@@ -144,3 +144,18 @@ def test_frozen_final_capture_cannot_be_evaluated_twice(tmp_path,monkeypatch):
     assert result['selection_changed_after_test'] is False
     with pytest.raises(ValueError,match='not previously evaluated'):
         evaluate_frozen(raw,run,output)
+
+
+def test_xgboost_candidate_fits_and_predicts(tmp_path):
+    train=rich_sample(100,55); cal=rich_sample(50,56); cal['label']='Benign'
+    valid=rich_sample(50,57)
+    xgb_candidate=next(c for c in CANDIDATES if c['classifier']=='xgboost')
+    engine=ResearchEngine.fit(train,cal,xgb_candidate,boost_iterations=5)
+    metrics=engine.select_threshold(valid,.05)
+    assert 0<=metrics['recall']<=1
+    assert 0<=metrics['benign_false_positive_rate']<=0.05
+    path=tmp_path/'xgb.joblib'
+    engine.save(path)
+    loaded=Engine.load(path)
+    assert isinstance(loaded,ResearchEngine)
+    assert loaded.artifact['metadata']['classifier_name']=='xgboost'

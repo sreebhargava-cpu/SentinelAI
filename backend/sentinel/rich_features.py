@@ -71,12 +71,14 @@ def model_matrix(frame, feature_set):
     result=frame.copy()
     total=result.fwd_packets+result.bwd_packets
     byte_total=result.fwd_bytes+result.bwd_bytes
+    safe_total = np.maximum(total, 1)
+    safe_byte_total = np.maximum(byte_total, 1)
     result['packet_rate_per_ms']=total/result.duration_ms.clip(lower=.001)
     result['byte_rate_per_ms']=byte_total/result.duration_ms.clip(lower=.001)
-    result['fwd_packet_fraction']=result.fwd_packets/(total+1)
-    result['fwd_byte_fraction']=result.fwd_bytes/(byte_total+1)
-    result['bytes_per_packet']=byte_total/(total+1)
-    result['syn_fraction']=result.syn_count/(total+1)
+    result['fwd_packet_fraction']=result.fwd_packets/safe_total
+    result['fwd_byte_fraction']=result.fwd_bytes/safe_byte_total
+    result['bytes_per_packet']=byte_total/safe_total
+    result['syn_fraction']=result.syn_count/safe_total
     for name in ['init_window_fwd','init_window_bwd']:
         if name in result: result[name]=result[name].mask(result[name].eq(-1))
     return result[FEATURE_SETS[feature_set]].to_numpy(dtype=float)

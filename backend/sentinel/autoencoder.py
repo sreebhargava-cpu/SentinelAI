@@ -16,7 +16,8 @@ class AutoencoderEngine(ResearchEngine):
         transform=Pipeline([('log',FunctionTransformer(log_transform)),
             ('imputer',SimpleImputer(strategy='median',add_indicator=True,keep_empty_features=True)),('scale',StandardScaler())])
         encoded=transform.fit_transform(matrix)
-        network=MLPRegressor(hidden_layer_sizes=(32,8,32),activation='relu',solver='adam',batch_size=256,
+        effective_batch=min(256, max(32, len(encoded)))
+        network=MLPRegressor(hidden_layer_sizes=(32,8,32),activation='relu',solver='adam',batch_size=effective_batch,
             max_iter=iterations,early_stopping=False,learning_rate_init=.001,tol=1e-4,n_iter_no_change=8,random_state=42)
         network.fit(encoded,encoded)
         cal_matrix=model_matrix(calibration,'rich_no_port');cal_encoded=transform.transform(cal_matrix)

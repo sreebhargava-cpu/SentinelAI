@@ -36,7 +36,7 @@ class Engine:
         benign = train[train.label.eq('Benign')]
         if len(benign) < 40: raise ValueError('At least 40 benign training rows are required.')
         fit_benign, calibration = train_test_split(benign, test_size=.25, random_state=seed)
-        forest = RandomForestClassifier(n_estimators=140,min_samples_leaf=2,class_weight='balanced',n_jobs=-1,random_state=seed)
+        forest = RandomForestClassifier(n_estimators=140,min_samples_leaf=2,class_weight='balanced_subsample',n_jobs=-1,random_state=seed)
         forest.fit(np.log1p(train[FEATURES].to_numpy(dtype=float)),train.label)
         isolation = IsolationForest(n_estimators=140,contamination='auto',random_state=seed,n_jobs=-1)
         isolation.fit(np.log1p(fit_benign[FEATURES].to_numpy(dtype=float)))

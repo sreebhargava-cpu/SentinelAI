@@ -5,6 +5,7 @@ import hashlib
 import platform
 import numpy as np
 import pandas as pd
+from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier, IsolationForest
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
@@ -14,11 +15,51 @@ from .engine import Engine
 from .schema import FEATURES
 from .rich_features import RAW_FEATURES, FEATURE_SETS, model_matrix, log_transform
 
+try:
+    import xgboost as xgb
+    XGBOOST_AVAILABLE = True
+except ImportError:
+    XGBOOST_AVAILABLE = False
+
+
+class WrappedXGB(BaseEstimator, ClassifierMixin):
+    def __init__(self, n_estimators=150, max_depth=6, learning_rate=0.08, subsample=0.8, colsample_bytree=0.8, random_state=42):
+        self.n_estimators = n_estimators
+        self.max_depth = max_depth
+        self.learning_rate = learning_rate
+        self.subsample = subsample
+        self.colsample_bytree = colsample_bytree
+        self.random_state = random_state
+
+    def fit(self, X, y, sample_weight=None):
+        self.classes_, y_enc = np.unique(y, return_inverse=True)
+        self.clf_ = xgb.XGBClassifier(
+            n_estimators=self.n_estimators,
+            max_depth=self.max_depth,
+            learning_rate=self.learning_rate,
+            subsample=self.subsample,
+            colsample_bytree=self.colsample_bytree,
+            random_state=self.random_state,
+            eval_metric='mlogloss' if len(self.classes_) > 2 else 'logloss',
+            n_jobs=-1
+        )
+        self.clf_.fit(X, y_enc, sample_weight=sample_weight)
+        return self
+
+    def predict(self, X):
+        return self.classes_[self.clf_.predict(X)]
+
+    def predict_proba(self, X):
+        return self.clf_.predict_proba(X)
+
+
 CANDIDATES = [
     dict(name='compact_rf_if',feature_set='compact',classifier='random_forest'),
     dict(name='rich_rf_if',feature_set='rich',classifier='random_forest'),
     dict(name='rich_no_port_rf_if',feature_set='rich_no_port',classifier='random_forest'),
     dict(name='rich_no_port_hgb_if',feature_set='rich_no_port',classifier='hist_gradient_boosting'),
+    dict(name='rich_no_port_xgb_if',feature_set='rich_no_port',classifier='xgboost'),
+    dict(name='rich_xgb_if',feature_set='rich',classifier='xgboost'),
 ]
 
 
@@ -58,9 +99,12 @@ class ResearchEngine(Engine):
         feature_set=spec['feature_set']; matrix=model_matrix(train,feature_set)
         cal_matrix=model_matrix(calibration,feature_set)
         if spec['classifier']=='random_forest':
-            estimator=RandomForestClassifier(n_estimators=trees,min_samples_leaf=2,class_weight='balanced',random_state=seed,n_jobs=-1)
+            estimator=RandomForestClassifier(n_estimators=trees,min_samples_leaf=2,class_weight='balanced_subsample',random_state=seed,n_jobs=-1)
+        elif spec['classifier']=='xgboost':
+            if not XGBOOST_AVAILABLE: raise RuntimeError('xgboost is required for this candidate.')
+            estimator=WrappedXGB(n_estimators=boost_iterations,max_depth=6,learning_rate=.08,subsample=.8,colsample_bytree=.8,random_state=seed)
         else:
-            estimator=HistGradientBoostingClassifier(max_iter=boost_iterations,max_leaf_nodes=15,learning_rate=.07,
+            estimator=HistGradientBoostingClassifier(max_iter=boost_iterations,max_leaf_nodes=31,min_samples_leaf=20,learning_rate=.07,
                 l2_regularization=1,class_weight='balanced',early_stopping=False,random_state=seed)
         def pipeline(model):
             return Pipeline([('log',FunctionTransformer(log_transform)),
