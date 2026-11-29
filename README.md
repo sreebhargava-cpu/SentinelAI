@@ -1,0 +1,124 @@
+# SentinelAI — Network Threat Lab
+
+A runnable intrusion detection learning project: React dashboard, FastAPI service, Random Forest classification, benign-only Isolation Forest anomaly detection, SQLite event review, CSV ingestion, and a reproducible training CLI.
+
+## Start on Windows
+
+Requirements: **Python 3.14**, **Node.js 20.19+ or 22.12+**, and an internet connection for the first dependency install. This project was tested on Python 3.14 and Node 24.
+
+Double-click `start.cmd`, or run from this directory:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/start.ps1
+```
+
+Open **http://127.0.0.1:8765**. API documentation: **http://127.0.0.1:8765/docs**. Stop with Ctrl+C. The first startup trains a small synthetic model if `models/sentinel.joblib` is absent. The API starts with an empty event database; use **Start replay** or **Import flows** to populate it. The replay is generated traffic, not packet capture.
+
+## What is built
+
+- Overview with flow volume, suspicious traffic, attack distribution, and event drill-down.
+- Event explorer with IP/type/ID search, severity/status/time filters, JSON export, and review labels.
+- Model lab with actual evaluation metadata when connected to the Python API.
+- CSV ingestion with strict finite/nonnegative feature validation and CIC-IDS2017 column/unit conversion.
+- Persisted events and analyst labels in `data/events.sqlite3`.
+- Reproducible train/test metadata, model fingerprint, confusion matrix, known macro F1, benign anomaly false-positive rate, and optional held-out attack recall.
+- Dockerfile for the complete Python + built React application.
+
+The hosted static dashboard is an **illustrative browser demo**. It uses explicit rules and synthetic traffic, saves its latest 500 events in browser local storage, and works without Python. Its scores are not ML predictions. Running locally serves the same dashboard and actual Python model on one origin. There is no remote API URL setting or automatic network monitoring.
+
+## Train with real data
+
+Obtain CIC-IDS2017 from the official dataset page: https://www.unb.ca/cic/datasets/ids-2017.html. No real capture data is bundled or downloaded automatically. Put private datasets under `data/private/` (ignored by Git).
+
+```powershell
+$env:PYTHONPATH='backend'
+.venv\Scripts\python.exe -m sentinel.train --train-csv data/private/train.csv --test-csv data/private/test.csv --output models/sentinel.joblib
+```
+
+Use independent capture days/sessions for train and test. The CLI does not infer capture boundaries, remove duplicate flows, rebalance the test set, or prove that your supplied files are independent. Check duplicates across the split and avoid splitting related flows across training and evaluation. CSV labels must include benign (`BENIGN` is normalized to `Benign`) and at least one attack class. At least 40 benign training rows are required. Labels from other datasets are preserved exactly.
+
+An unseen attack experiment, with the exact attack label from your CSV:
+
+```powershell
+.venv\Scripts\python.exe -m sentinel.train --train-csv data/private/train.csv --test-csv data/private/test.csv --holdout-label "Bot" --output models/sentinel.joblib
+```
+
+All examples of the held-out attack are excluded from classifier training. With explicit train/test files, evaluation uses only the original test file; held-out rows from the training file are discarded. For a random smoke-test split, held-out rows from both partitions are evaluated. Isolation Forest is fitted only on a benign subset, with a separate benign calibration subset. The held-out metric measures whether anomaly percentile reaches 0.98; it does not claim identification of the attack category. Macro F1 is reported only on known classes. The JSON report records both sample counts and split description. Training with no CSV uses synthetic data and a stratified random smoke-test split. The test set is never used for fitting or anomaly calibration. Restart the API to load a newly trained artifact.
+
+## Feature contract
+
+| Normalized column | CIC-IDS2017 column | Unit |
+|---|---|---|
+| `duration_ms` | Flow Duration | ms (CIC µs divided by 1000) |
+| `fwd_packets` | Total Fwd Packets | integer count |
+| `bwd_packets` | Total Backward Packets | integer count |
+| `fwd_bytes` | Total Length of Fwd Packets | integer bytes |
+| `bwd_bytes` | Total Length of Bwd Packets | integer bytes |
+| `packet_length_mean` | Packet Length Mean | bytes |
+| `iat_mean_ms` | Flow IAT Mean | ms (CIC µs divided by 1000) |
+| `syn_count` | SYN Flag Count | integer count |
+| `rst_count` | RST Flag Count | integer count |
+| `dst_port` | Destination Port | integer 0–65535 |
+
+Training also needs `label` or `Label`. Optional `src_ip`, `dst_ip`, and `protocol` are metadata, excluded from training. Protocol values: TCP, UDP, ICMP, OTHER. Whitespace around CSV headers is stripped. Missing, fractional count, negative, NaN, or infinite feature values are rejected. Clean invalid capture rows explicitly and record how many were removed. Imports allow 2 MB / 2,000 rows per batch; large training CSVs are loaded into memory by the CLI.
+
+## Scoring and explanations
+
+Both models use `log1p` of the same ten nonnegative features. Random Forest uses class-balanced weighting, 140 trees, and minimum two rows per leaf. Isolation Forest has 140 trees and is fitted to benign flows only. Its raw outlier score is mapped to an empirical percentile against held-out benign calibration rows. **The anomaly percentile is not a probability of attack.** The 98th-percentile threshold is a starting heuristic, not an optimized operating point.
+
+A non-benign classifier prediction is suspicious. A benign classification with anomaly percentile ≥ 0.98 becomes **Unknown anomaly**. Threat score is a documented heuristic based on classifier attack probability and anomaly evidence; see `backend/sentinel/engine.py`. Classifier confidence is the uncalibrated forest probability. Neither score should be interpreted as calibrated security risk.
+
+Explanations show the largest absolute deviations from benign medians, divided by benign interquartile ranges (floored at 1). They are baseline comparisons, **not SHAP or causal feature attribution**. The browser demo uses a fixed illustrative reference instead of a fitted benign distribution.
+
+## API
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/health` | Connection and model data provenance |
+| `GET /api/models` | Training metadata and metrics |
+| `GET /api/events` | Latest 500 events |
+| `POST /api/predict` | `{ "flows": [ ...normalized flow objects ] }` (max 2,000) |
+| `POST /api/import` | Raw CSV body (`Content-Type: text/csv`) |
+| `POST /api/replay` | `{ "count": 24 }` synthetic flows (max 200) |
+| `PATCH /api/events/{id}` | `{ "status": "resolved", "label": "Benign" }` |
+| `GET /api/feedback` | Up to 100,000 labeled event records for review/export |
+
+Review status: `open`, `investigating`, `resolved`. The view retains the latest 500 events; SQLite keeps historical records. Feedback never retrains automatically. Validate labels, build a separate training dataset, rerun evaluation, and explicitly replace the model. Artifacts are joblib files: only load your own trusted artifacts.
+
+## Development and checks
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.venv\Scripts\python.exe -m pytest -q
+npm ci
+npm run build
+```
+
+For hot reload, run the API and Vite in separate terminals:
+
+```powershell
+$env:PYTHONPATH='backend'
+.venv\Scripts\python.exe -m uvicorn sentinel.app:app --host 127.0.0.1 --port 8765
+# In a second terminal:
+npm run dev
+```
+
+Vite proxies `/api` to port 8765. `SENTINEL_MODEL` and `SENTINEL_DB` override artifact and SQLite paths.
+
+Docker (the image build requires internet):
+
+```text
+docker build -t sentinelai .
+docker run --rm -p 127.0.0.1:8765:8000 sentinelai
+```
+
+Use named volumes at `/app/data` and `/app/models` for durable container state. The included Dockerfile has not been runtime-tested unless noted in VALIDATION.md.
+
+## Scope and next steps
+
+This is a portfolio prototype, not a validated network protection product. No Scapy sensor, PCAP parser, automatic blocking, XGBoost, PyTorch autoencoder, SHAP, automated retraining, authentication, or cross-dataset validation is included yet. Localhost is the intended API boundary; add authentication, quotas, retention policies, and deployment hardening before exposing the Python service. Synthetic data is intentionally easy and provides no evidence of real-world performance.
+
+Next: train on independent CIC capture days; inspect false positives and class imbalance; hold out an attack family; compare XGBoost to Random Forest; then test whether an autoencoder improves detection at the same false-positive budget. UNSW-NB15 requires an explicit feature/semantic adapter rather than blindly renaming columns.
+
+Technical references: [Random Forest](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html), [Isolation Forest](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html), [FastAPI](https://fastapi.tiangolo.com/).
+

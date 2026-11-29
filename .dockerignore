@@ -1,0 +1,9 @@
+node_modules
+.venv
+.git
+dist
+data
+models
+**/__pycache__
+**/.pytest_cache
+.openai
