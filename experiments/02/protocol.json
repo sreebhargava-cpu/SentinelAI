@@ -1,0 +1,226 @@
+{
+  "format_version": 3,
+  "created_at": "2026-11-29T11:09:45.330282+00:00",
+  "seed": 42,
+  "sources": {
+    "train": [
+      {
+        "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+        "sha256": "52b8692ae8c7d2ed04671fe2b98335693c0a92c7ab157d8c8b534d6523080851"
+      },
+      {
+        "file": "Wednesday-workingHours.pcap_ISCX.csv",
+        "sha256": "893c27dc968bf7a8adef1689f90be55ca4a4dc3088fb63d6ff247ac56856df2a"
+      }
+    ],
+    "calibration": [
+      {
+        "file": "Monday-WorkingHours.pcap_ISCX.csv",
+        "sha256": "852c4beb34eda186f32561fa79df7a0747e92e1a6535b01270820dd9ffe17f34"
+      }
+    ],
+    "validation": [
+      {
+        "file": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+        "sha256": "d67066211fb1689c78406f1506f4c44704ecb92088353d5c96d96d6474eb819d"
+      }
+    ],
+    "final": [
+      {
+        "file": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "sha256": "6ff1580f5f81c0ae28a26f7631721018577f5f7c5e0feac28b795fcfe7b411ee"
+      }
+    ]
+  },
+  "raw_features": [
+    "duration_ms",
+    "fwd_packets",
+    "bwd_packets",
+    "fwd_bytes",
+    "bwd_bytes",
+    "packet_length_mean",
+    "iat_mean_ms",
+    "syn_count",
+    "rst_count",
+    "dst_port",
+    "fwd_length_min",
+    "fwd_length_max",
+    "fwd_length_mean",
+    "fwd_length_std",
+    "bwd_length_min",
+    "bwd_length_max",
+    "bwd_length_mean",
+    "bwd_length_std",
+    "packet_length_std",
+    "iat_std_ms",
+    "iat_min_ms",
+    "iat_max_ms",
+    "fwd_iat_mean_ms",
+    "fwd_iat_std_ms",
+    "bwd_iat_mean_ms",
+    "bwd_iat_std_ms",
+    "fin_count",
+    "psh_count",
+    "ack_count",
+    "urg_count",
+    "fwd_header_bytes",
+    "bwd_header_bytes",
+    "init_window_fwd",
+    "init_window_bwd",
+    "active_mean_ms",
+    "active_std_ms",
+    "idle_mean_ms",
+    "idle_std_ms",
+    "active_fwd_packets",
+    "min_segment_bytes"
+  ],
+  "feature_sets": {
+    "compact": [
+      "duration_ms",
+      "fwd_packets",
+      "bwd_packets",
+      "fwd_bytes",
+      "bwd_bytes",
+      "packet_length_mean",
+      "iat_mean_ms",
+      "syn_count",
+      "rst_count",
+      "dst_port"
+    ],
+    "rich": [
+      "duration_ms",
+      "fwd_packets",
+      "bwd_packets",
+      "fwd_bytes",
+      "bwd_bytes",
+      "packet_length_mean",
+      "iat_mean_ms",
+      "syn_count",
+      "rst_count",
+      "dst_port",
+      "fwd_length_min",
+      "fwd_length_max",
+      "fwd_length_mean",
+      "fwd_length_std",
+      "bwd_length_min",
+      "bwd_length_max",
+      "bwd_length_mean",
+      "bwd_length_std",
+      "packet_length_std",
+      "iat_std_ms",
+      "iat_min_ms",
+      "iat_max_ms",
+      "fwd_iat_mean_ms",
+      "fwd_iat_std_ms",
+      "bwd_iat_mean_ms",
+      "bwd_iat_std_ms",
+      "fin_count",
+      "psh_count",
+      "ack_count",
+      "urg_count",
+      "fwd_header_bytes",
+      "bwd_header_bytes",
+      "init_window_fwd",
+      "init_window_bwd",
+      "active_mean_ms",
+      "active_std_ms",
+      "idle_mean_ms",
+      "idle_std_ms",
+      "active_fwd_packets",
+      "min_segment_bytes",
+      "packet_rate_per_ms",
+      "byte_rate_per_ms",
+      "fwd_packet_fraction",
+      "fwd_byte_fraction",
+      "bytes_per_packet",
+      "syn_fraction"
+    ],
+    "rich_no_port": [
+      "duration_ms",
+      "fwd_packets",
+      "bwd_packets",
+      "fwd_bytes",
+      "bwd_bytes",
+      "packet_length_mean",
+      "iat_mean_ms",
+      "syn_count",
+      "rst_count",
+      "fwd_length_min",
+      "fwd_length_max",
+      "fwd_length_mean",
+      "fwd_length_std",
+      "bwd_length_min",
+      "bwd_length_max",
+      "bwd_length_mean",
+      "bwd_length_std",
+      "packet_length_std",
+      "iat_std_ms",
+      "iat_min_ms",
+      "iat_max_ms",
+      "fwd_iat_mean_ms",
+      "fwd_iat_std_ms",
+      "bwd_iat_mean_ms",
+      "bwd_iat_std_ms",
+      "fin_count",
+      "psh_count",
+      "ack_count",
+      "urg_count",
+      "fwd_header_bytes",
+      "bwd_header_bytes",
+      "init_window_fwd",
+      "init_window_bwd",
+      "active_mean_ms",
+      "active_std_ms",
+      "idle_mean_ms",
+      "idle_std_ms",
+      "active_fwd_packets",
+      "min_segment_bytes",
+      "packet_rate_per_ms",
+      "byte_rate_per_ms",
+      "fwd_packet_fraction",
+      "fwd_byte_fraction",
+      "bytes_per_packet",
+      "syn_fraction"
+    ]
+  },
+  "candidates": [
+    {
+      "name": "compact_rf_if",
+      "feature_set": "compact",
+      "classifier": "random_forest"
+    },
+    {
+      "name": "rich_rf_if",
+      "feature_set": "rich",
+      "classifier": "random_forest"
+    },
+    {
+      "name": "rich_no_port_rf_if",
+      "feature_set": "rich_no_port",
+      "classifier": "random_forest"
+    },
+    {
+      "name": "rich_no_port_hgb_if",
+      "feature_set": "rich_no_port",
+      "classifier": "hist_gradient_boosting"
+    }
+  ],
+  "trees": 140,
+  "boost_iterations": 150,
+  "training_benign_cap": 60000,
+  "training_attack_cap": 30000,
+  "calibration_limit": 40000,
+  "validation_limit": 60000,
+  "final_limit": 80000,
+  "validation_false_positive_budget": 0.01,
+  "decision_rule": "score > threshold",
+  "score_rule": "max(attack probability / max(calibration benign 99th percentile,.05), (IF raw outlier score - calibration median) / max(calibration 99th percentile minus median,1e-6))",
+  "selection": "Maximize validation macro attack recall at <=1% benign FPR; ties by attack recall, lower FPR, then fewer features and candidate order.",
+  "final_claim": "DDoS label held out; related DoS training labels present. Not a new Bot or zero-day-family claim.",
+  "source_url": "https://www.kaggle.com/datasets/chethuhn/network-intrusion-dataset",
+  "limitations": [
+    "Capture-day filenames are a grouping proxy, not authenticated session identities.",
+    "Cross-role full enriched-feature matching is label-independent but changes the evaluation population.",
+    "Friday morning is previously inspected and excluded from model selection and final evaluation."
+  ]
+}
