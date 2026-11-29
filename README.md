@@ -2,7 +2,9 @@
 
 [![Build and test](https://github.com/sreebhargava-cpu/SentinelAI/actions/workflows/ci.yml/badge.svg)](https://github.com/sreebhargava-cpu/SentinelAI/actions/workflows/ci.yml)
 
-A runnable intrusion detection learning project: React dashboard, FastAPI service, Random Forest classification, benign-only Isolation Forest anomaly detection, SQLite event review, CSV ingestion, and a reproducible training CLI.
+A runnable intrusion detection research project: React dashboard, FastAPI service, capture-based training, classifier ensembles, benign-only anomaly components, SQLite event review, and CSV ingestion.
+
+**Latest result: useful Bot detection was not achieved.** The frozen ensemble detected only **15/14,006 Bot flows (0.11%)** on an independent official 2018 capture, with **1.80% benign false positives**. Ranking improved over the previous model, but recall remains unsuitable for network protection. Read [the full results, including failed experiments](docs/IMPROVEMENT_RESULTS.md) and [the reproducible protocol](docs/EXPERIMENT_04_PROTOCOL.md). These controls address identified leakage paths; they do not certify every possible dependence in the source data.
 
 ## Start on Windows
 
@@ -14,7 +16,9 @@ Double-click `start.cmd`, or run from this directory:
 powershell -ExecutionPolicy Bypass -File scripts/start.ps1
 ```
 
-Open **http://127.0.0.1:8765**. API documentation: **http://127.0.0.1:8765/docs**. Stop with Ctrl+C. The first startup trains a small synthetic model if `models/sentinel.joblib` is absent. The API starts with an empty event database; use **Start replay** or **Import flows** to populate it. The replay is generated traffic, not packet capture.
+Open **http://127.0.0.1:8765**. API documentation: **http://127.0.0.1:8765/docs**. Stop with Ctrl+C. The downloadable package includes `models/sentinel-v5.joblib`; the launcher selects it and displays its research-only quality notice. Import `data/example-enriched-flows.csv` for actual inference. Enriched models require 40 raw measurements and disable compact synthetic replay.
+
+GitHub excludes model binaries and capture data. A source-only checkout creates a small synthetic model when no configured artifact exists; its replay is generated traffic, not packet capture. Reproduce the research artifact using the protocol above. An explicitly configured missing artifact is an error, rather than a fallback to synthetic predictions. The API starts with an empty event database.
 
 The [first real-data experiment](docs/EXPERIMENT_01.md) is retained as an exploratory baseline: an audit found test-label-dependent cleaning in preparation version 1. The corrected version 2 keeps training selection independent of test labels/features. The Windows launcher no longer selects the historical version-1 artifact automatically. The local downloadable package retains it for explicit reproduction; GitHub excludes model binaries. Future artifacts at that path may be selected automatically only when their companion record declares preparation version 2 or later. This version check is a compatibility guard, not proof that an experiment is free of every leakage risk.
 
@@ -23,7 +27,7 @@ The [first real-data experiment](docs/EXPERIMENT_01.md) is retained as an explor
 - Overview with flow volume, suspicious traffic, attack distribution, and event drill-down.
 - Event explorer with IP/type/ID search, severity/status/time filters, JSON export, and review labels.
 - Model lab with actual evaluation metadata when connected to the Python API.
-- CSV ingestion with strict finite/nonnegative feature validation and CIC-IDS2017 column/unit conversion.
+- CSV ingestion with explicit CIC-IDS2017/CIC-IDS2018 mappings, unit conversion, strict base measurements, and training-fitted imputation of missing enriched cells.
 - Persisted events and analyst labels in `data/events.sqlite3`.
 - Reproducible train/test metadata, model fingerprint, confusion matrix, known macro F1, benign anomaly false-positive rate, and optional held-out attack recall.
 - Dockerfile for the complete Python + built React application.
@@ -36,7 +40,7 @@ For chunked cleaning, explicit capture splits, duplicate-feature checks, reprodu
 
 For future improvements, use [the evaluation protocol](docs/EVALUATION_PROTOCOL.md): independent train/calibration/validation/final-test roles, training-only learned preprocessing, and no tuning against the already inspected Friday capture.
 
-Obtain CIC-IDS2017 from the official dataset page: https://www.unb.ca/cic/datasets/ids-2017.html. No real capture data is bundled or downloaded automatically. Put private datasets under `data/private/` (ignored by Git).
+Obtain CIC-IDS2017 from the official dataset page: https://www.unb.ca/cic/datasets/ids-2017.html. Full source captures are not bundled or downloaded automatically; the local package includes only a small label-free measurement example. Put private datasets under `data/private/` (ignored by Git).
 
 ```powershell
 $env:PYTHONPATH='backend'
@@ -54,6 +58,10 @@ An unseen attack experiment, with the exact attack label from your CSV:
 All examples of the held-out attack are excluded from classifier training. With explicit train/test files, evaluation uses only the original test file; held-out rows from the training file are discarded. For a random smoke-test split, held-out rows from both partitions are evaluated. Isolation Forest is fitted only on a benign subset, with a separate benign calibration subset. The held-out metric measures whether anomaly percentile reaches 0.98; it does not claim identification of the attack category. Macro F1 is reported only on known classes. The JSON report records both sample counts and split description. Training with no CSV uses synthetic data and a stratified random smoke-test split. The test set is never used for fitting or anomaly calibration. Restart the API to load a newly trained artifact.
 
 ## Feature contract
+
+The selected v5 ensemble requires **40 raw measurements**, producing 46 derived predictors (45 for its port-free member). `GET /api/contract` and **Data studio** expose the exact required columns. Missing whole columns are rejected. Rich missing cells follow fixed normalization and training-fitted imputation. IDs, protocol, timestamps, filenames, and labels are excluded from predictors. Nominal CIC-2018 field mappings do not establish identical extractor semantics across datasets.
+
+The compact ten-measurement contract used by the original CLI and synthetic demo is:
 
 | Normalized column | CIC-IDS2017 column | Unit |
 |---|---|---|
@@ -74,9 +82,11 @@ The Python API marks an unspecified protocol as `OTHER`; it does not infer TCP f
 
 ## Scoring and explanations
 
-Both models use `log1p` of the same ten nonnegative features. Random Forest uses class-balanced weighting, 140 trees, and minimum two rows per leaf. Isolation Forest has 140 trees and is fitted to benign flows only. Its raw outlier score is mapped to an empirical percentile against held-out benign calibration rows. **The anomaly percentile is not a probability of attack.** The 98th-percentile threshold is a starting heuristic, not an optimized operating point.
+The v5 model combines rich Random Forest and port-free histogram gradient boosting hybrid scores with equal weights. Learned preprocessing fits training data only. Isolation Forest components fit benign training rows and use separate benign calibration. Development Web/DDoS captures select score normalization, weights, and a strict threshold of **0.8210077494778218**. That threshold was frozen before the independent 2018 evaluation; it is unchanged after the failed final check. The compared autoencoder received zero selected weight. **Anomaly percentiles and ensemble scores are not probabilities of attack.** See the results/protocol for exact selection rules and assumptions.
 
-A non-benign classifier prediction is suspicious. A benign classification with anomaly percentile ≥ 0.98 becomes **Unknown anomaly**. Threat score is a documented heuristic based on classifier attack probability and anomaly evidence; see `backend/sentinel/engine.py`. Classifier confidence is the uncalibrated forest probability. Neither score should be interpreted as calibrated security risk.
+The original compact model uses `log1p` of ten nonnegative features, a class-balanced Random Forest with 140 trees/minimum two rows per leaf, and a benign-only Isolation Forest with 140 trees. Its raw outlier score is mapped to an empirical percentile against held-out benign calibration rows. The 98th-percentile threshold is a starting heuristic, not an optimized operating point.
+
+For the original compact model, a non-benign classifier prediction is suspicious. A benign classification with anomaly percentile ≥ 0.98 becomes **Unknown anomaly**. Its threat score is a documented heuristic; see `backend/sentinel/engine.py`. Research ensembles use their frozen hybrid operating point instead. Classifier confidence is uncalibrated. Neither score should be interpreted as calibrated security risk.
 
 Explanations show the largest absolute deviations from benign medians, divided by benign interquartile ranges (floored at 1). They are baseline comparisons, **not SHAP or causal feature attribution**. The browser demo uses a fixed illustrative reference instead of a fitted benign distribution.
 
@@ -86,10 +96,11 @@ Explanations show the largest absolute deviations from benign medians, divided b
 |---|---|
 | `GET /api/health` | Connection and model data provenance |
 | `GET /api/models` | Training metadata and metrics |
+| `GET /api/contract` | Loaded model's required raw measurements |
 | `GET /api/events` | Latest 500 events |
 | `POST /api/predict` | `{ "flows": [ ...normalized flow objects ] }` (max 2,000) |
 | `POST /api/import` | Raw CSV body (`Content-Type: text/csv`) |
-| `POST /api/replay` | `{ "count": 24 }` synthetic flows (max 200) |
+| `POST /api/replay` | `{ "count": 24 }` synthetic flows (max 200); rejected for enriched models |
 | `PATCH /api/events/{id}` | `{ "status": "resolved", "label": "Benign" }` |
 | `GET /api/feedback` | Up to 100,000 labeled event records for review/export |
 

@@ -1,0 +1,900 @@
+{
+  "engine_type": "robust_v4",
+  "name": "known_bot_capture_ensemble",
+  "classifier_name": "ensemble",
+  "provenance": "CIC-IDS2017 known-Bot training; official CSE-CIC-IDS2018 transfer test",
+  "dataset_source": {
+    "name": "chethuhn/network-intrusion-dataset",
+    "url": "https://www.kaggle.com/datasets/chethuhn/network-intrusion-dataset",
+    "verification": "User-supplied mirror; publisher checksum not authenticated."
+  },
+  "trained_at": "2026-11-29T11:51:50.531583+00:00",
+  "seed": 42,
+  "train_rows": 122013,
+  "calibration_rows": 39959,
+  "benign_fit_rows": 60000,
+  "classes": [
+    "Benign",
+    "Bot",
+    "DoS GoldenEye",
+    "DoS Hulk",
+    "DoS Slowhttptest",
+    "DoS slowloris",
+    "FTP-Patator",
+    "Heartbleed",
+    "SSH-Patator"
+  ],
+  "features": [
+    "duration_ms",
+    "fwd_packets",
+    "bwd_packets",
+    "fwd_bytes",
+    "bwd_bytes",
+    "packet_length_mean",
+    "iat_mean_ms",
+    "syn_count",
+    "rst_count",
+    "dst_port",
+    "fwd_length_min",
+    "fwd_length_max",
+    "fwd_length_mean",
+    "fwd_length_std",
+    "bwd_length_min",
+    "bwd_length_max",
+    "bwd_length_mean",
+    "bwd_length_std",
+    "packet_length_std",
+    "iat_std_ms",
+    "iat_min_ms",
+    "iat_max_ms",
+    "fwd_iat_mean_ms",
+    "fwd_iat_std_ms",
+    "bwd_iat_mean_ms",
+    "bwd_iat_std_ms",
+    "fin_count",
+    "psh_count",
+    "ack_count",
+    "urg_count",
+    "fwd_header_bytes",
+    "bwd_header_bytes",
+    "init_window_fwd",
+    "init_window_bwd",
+    "active_mean_ms",
+    "active_std_ms",
+    "idle_mean_ms",
+    "idle_std_ms",
+    "active_fwd_packets",
+    "min_segment_bytes",
+    "packet_rate_per_ms",
+    "byte_rate_per_ms",
+    "fwd_packet_fraction",
+    "fwd_byte_fraction",
+    "bytes_per_packet",
+    "syn_fraction"
+  ],
+  "raw_features_required": [
+    "duration_ms",
+    "fwd_packets",
+    "bwd_packets",
+    "fwd_bytes",
+    "bwd_bytes",
+    "packet_length_mean",
+    "iat_mean_ms",
+    "syn_count",
+    "rst_count",
+    "dst_port",
+    "fwd_length_min",
+    "fwd_length_max",
+    "fwd_length_mean",
+    "fwd_length_std",
+    "bwd_length_min",
+    "bwd_length_max",
+    "bwd_length_mean",
+    "bwd_length_std",
+    "packet_length_std",
+    "iat_std_ms",
+    "iat_min_ms",
+    "iat_max_ms",
+    "fwd_iat_mean_ms",
+    "fwd_iat_std_ms",
+    "bwd_iat_mean_ms",
+    "bwd_iat_std_ms",
+    "fin_count",
+    "psh_count",
+    "ack_count",
+    "urg_count",
+    "fwd_header_bytes",
+    "bwd_header_bytes",
+    "init_window_fwd",
+    "init_window_bwd",
+    "active_mean_ms",
+    "active_std_ms",
+    "idle_mean_ms",
+    "idle_std_ms",
+    "active_fwd_packets",
+    "min_segment_bytes"
+  ],
+  "requires_enriched": true,
+  "feature_set": "rich",
+  "preprocessing": "Fixed signed log1p; median imputation and missingness indicators fitted independently inside each training pipeline.",
+  "trees": 140,
+  "boost_iterations": 150,
+  "holdout": "Official 2018 Bot capture \u00b7 known attack class",
+  "explanation_method": "Training benign median/IQR deviations, not causal attribution or SHAP.",
+  "split": "2017 Tue/Wed sample + complete Friday Bot capture for training; Monday benign calibration; separate Web/DDoS development captures; official 2018 Bot final.",
+  "fingerprint": "1f8d0c998da062703031e9fb2d916a3980aa1dedc9ba6c4b9cd05041542c2b93",
+  "runtime_python": "3.14.4",
+  "library_versions": {
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "joblib": "1.6.0"
+  },
+  "evaluation_warnings": [
+    "Independent 2018 Bot recall is 15/14006 (0.11%) at 1.80% benign false positives. Ranking improved, but useful Bot detection was not achieved. Do not use this model as network protection.",
+    "Known Bot-class cross-dataset transfer: Bot labels are explicitly fitted on 2017. Official 2018 features/statistics/labels do not select or fit the model. This is not unseen-Bot or zero-day detection.",
+    "CICFlowMeter extractor versions/environments differ; nominal mappings are an assumption.",
+    "Feature-vector decontamination changes the population and cannot certify source/session independence.",
+    "Only one final 2018 capture is reserved; no final-result-driven model reselection."
+  ],
+  "training_includes_bot": true,
+  "model_version": 5,
+  "training_label_counts": {
+    "Benign": 60000,
+    "DoS Hulk": 29999,
+    "DoS GoldenEye": 10286,
+    "FTP-Patator": 5933,
+    "DoS slowloris": 5384,
+    "DoS Slowhttptest": 5228,
+    "SSH-Patator": 3219,
+    "Bot": 1953,
+    "Heartbleed": 11
+  },
+  "validation_description": "2017 Web and DDoS development groups",
+  "validation_groups": {
+    "web": {
+      "rows": 59614,
+      "label_counts": {
+        "Benign": 58805,
+        "Web Attack \u00c3\u00af\u00c2\u00bf\u00c2\u00bd Brute Force": 567,
+        "Web Attack \u00c3\u00af\u00c2\u00bf\u00c2\u00bd Sql Injection": 8,
+        "Web Attack \u00c3\u00af\u00c2\u00bf\u00c2\u00bd XSS": 234
+      },
+      "precision": 0.38181818181818183,
+      "recall": 0.44128553770086526,
+      "f1": 0.40940366972477066,
+      "macro_attack_recall": 0.5433568489124044,
+      "benign_false_positive_rate": 0.009829096165292067,
+      "average_precision": 0.24256949769700298,
+      "confusion_labels": [
+        "Benign",
+        "Attack"
+      ],
+      "confusion_matrix": [
+        [
+          58227,
+          578
+        ],
+        [
+          452,
+          357
+        ]
+      ],
+      "per_attack": {
+        "Web Attack \u00c3\u00af\u00c2\u00bf\u00c2\u00bd Brute Force": {
+          "rows": 567,
+          "recall": 0.43562610229276894,
+          "known_to_classifier": false
+        },
+        "Web Attack \u00c3\u00af\u00c2\u00bf\u00c2\u00bd Sql Injection": {
+          "rows": 8,
+          "recall": 0.75,
+          "known_to_classifier": false
+        },
+        "Web Attack \u00c3\u00af\u00c2\u00bf\u00c2\u00bd XSS": {
+          "rows": 234,
+          "recall": 0.4444444444444444,
+          "known_to_classifier": false
+        }
+      },
+      "threshold": 0.8210077494778218,
+      "decision_rule": "score > threshold"
+    },
+    "ddos": {
+      "rows": 79901,
+      "label_counts": {
+        "Benign": 33032,
+        "DDoS": 46869
+      },
+      "precision": 0.9891272018242506,
+      "recall": 0.6385884059826324,
+      "f1": 0.7761124364692459,
+      "macro_attack_recall": 0.6385884059826324,
+      "benign_false_positive_rate": 0.009960038750302738,
+      "average_precision": 0.9098771561324706,
+      "confusion_labels": [
+        "Benign",
+        "Attack"
+      ],
+      "confusion_matrix": [
+        [
+          32703,
+          329
+        ],
+        [
+          16939,
+          29930
+        ]
+      ],
+      "per_attack": {
+        "DDoS": {
+          "rows": 46869,
+          "recall": 0.6385884059826324,
+          "known_to_classifier": false
+        }
+      },
+      "threshold": 0.8210077494778218,
+      "decision_rule": "score > threshold"
+    }
+  },
+  "validation_metrics": {
+    "rows": 139515,
+    "recall": 0.5433568489124044,
+    "precision": null,
+    "f1": null,
+    "benign_false_positive_rate": 0.009960038750302738
+  },
+  "validation_metric_definition": "Development recall is the minimum of per-capture macro attack recall.",
+  "validation_false_positive_budget": 0.01,
+  "decision_threshold": 0.8210077494778218,
+  "ensemble_weights": {
+    "compact_rf_if": 0.0,
+    "rich_rf_if": 0.5,
+    "rich_no_port_rf_if": 0.0,
+    "rich_no_port_hgb_if": 0.5,
+    "benign_autoencoder": 0.0
+  },
+  "normalizers": [
+    1.3237309380558522,
+    1.4145620724830776,
+    1.25146593830494,
+    2.0604660265586254,
+    4.915060780350998
+  ],
+  "preparation": {
+    "train": {
+      "role": "train",
+      "files": [
+        {
+          "file": "train.csv",
+          "sha256": "7aed8cdf693a51c7e37debbb065683196d377ca2835590e5fa4cbbc1d709f9b1",
+          "rows": 120061,
+          "valid_rows": 120061,
+          "rejected_rows": 0,
+          "rejection_reasons": {
+            "nonfinite_or_nonnumeric": 0,
+            "negative": 0,
+            "above_maximum": 0,
+            "fractional_count": 0,
+            "missing_label": 0
+          }
+        },
+        {
+          "file": "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+          "sha256": "53a41c24d570ea83b7ac55b2e94df94e7a8216aeb80a2af0246b6bc8bb543000",
+          "rows": 191033,
+          "valid_rows": 191024,
+          "rejected_rows": 9,
+          "rejection_reasons": {
+            "nonfinite_or_nonnumeric": 0,
+            "negative": 9,
+            "above_maximum": 0,
+            "fractional_count": 0,
+            "missing_label": 0
+          }
+        }
+      ],
+      "base_rejected": 9,
+      "overlap_removed": 0,
+      "duplicates_removed": 7506,
+      "rich_missing_cells": {
+        "fwd_length_min": 0,
+        "fwd_length_max": 0,
+        "fwd_length_mean": 0,
+        "fwd_length_std": 0,
+        "bwd_length_min": 0,
+        "bwd_length_max": 0,
+        "bwd_length_mean": 0,
+        "bwd_length_std": 0,
+        "packet_length_std": 0,
+        "iat_std_ms": 0,
+        "iat_min_ms": 348,
+        "iat_max_ms": 0,
+        "fwd_iat_mean_ms": 0,
+        "fwd_iat_std_ms": 0,
+        "bwd_iat_mean_ms": 0,
+        "bwd_iat_std_ms": 0,
+        "fin_count": 0,
+        "psh_count": 0,
+        "ack_count": 0,
+        "urg_count": 0,
+        "fwd_header_bytes": 0,
+        "bwd_header_bytes": 0,
+        "init_window_fwd": 123192,
+        "init_window_bwd": 161610,
+        "active_mean_ms": 0,
+        "active_std_ms": 0,
+        "idle_mean_ms": 0,
+        "idle_std_ms": 0,
+        "active_fwd_packets": 0,
+        "min_segment_bytes": 0
+      },
+      "deduplication": "SHA-256 of the 40-field enriched raw feature contract, excluding labels. Training label conflicts resolved within training only. Later roles never update training selections. Cross-role overlap removed without consulting labels.",
+      "caveat": "Feature-vector equality is a proxy, not authenticated connection/session identity. File boundaries are the available capture-group proxy.",
+      "training_conflict_vectors": 1,
+      "candidate_label_counts": {
+        "Benign": 241565,
+        "Bot": 1953,
+        "DoS GoldenEye": 10286,
+        "DoS Hulk": 29999,
+        "DoS Slowhttptest": 5228,
+        "DoS slowloris": 5384,
+        "FTP-Patator": 5933,
+        "Heartbleed": 11,
+        "SSH-Patator": 3219
+      },
+      "rows": 122013,
+      "label_counts": {
+        "Benign": 60000,
+        "DoS Hulk": 29999,
+        "DoS GoldenEye": 10286,
+        "FTP-Patator": 5933,
+        "DoS slowloris": 5384,
+        "DoS Slowhttptest": 5228,
+        "SSH-Patator": 3219,
+        "Bot": 1953,
+        "Heartbleed": 11
+      },
+      "sha256": "ee87693ff6963b186b97d69c6f3208ccca2a6dd7ec1fa6b336822e99ec1fa60b",
+      "file": "train.csv",
+      "sampling": "Per-class caps on training only; uniform seeded feature-vector sample for all other roles."
+    },
+    "calibration": {
+      "role": "calibration",
+      "file": "calibration.csv",
+      "sha256": "c7572f4b62597399688048120b1b5acfb607b336b3eb5d545f04cda5b5c52cac",
+      "rows": 39959,
+      "files": [
+        {
+          "file": "calibration.csv",
+          "sha256": "7a42d750472168a9f53dfe19785f41d08f042d73c30e2d3eff631a0c4f7dbdf0",
+          "rows": 40000,
+          "valid_rows": 40000,
+          "rejected_rows": 0,
+          "rejection_reasons": {
+            "nonfinite_or_nonnumeric": 0,
+            "negative": 0,
+            "above_maximum": 0,
+            "fractional_count": 0,
+            "missing_label": 0
+          }
+        }
+      ],
+      "label_counts": {
+        "Benign": 39959
+      },
+      "overlap_removed": 41,
+      "duplicates_removed": 0,
+      "eligible_unique_vectors": 39959,
+      "rich_missing_cells": {
+        "fwd_length_min": 0,
+        "fwd_length_max": 0,
+        "fwd_length_mean": 0,
+        "fwd_length_std": 0,
+        "bwd_length_min": 0,
+        "bwd_length_max": 0,
+        "bwd_length_mean": 0,
+        "bwd_length_std": 0,
+        "packet_length_std": 0,
+        "iat_std_ms": 0,
+        "iat_min_ms": 42,
+        "iat_max_ms": 0,
+        "fwd_iat_mean_ms": 0,
+        "fwd_iat_std_ms": 0,
+        "bwd_iat_mean_ms": 0,
+        "bwd_iat_std_ms": 0,
+        "fin_count": 0,
+        "psh_count": 0,
+        "ack_count": 0,
+        "urg_count": 0,
+        "fwd_header_bytes": 0,
+        "bwd_header_bytes": 0,
+        "init_window_fwd": 16878,
+        "init_window_bwd": 21687,
+        "active_mean_ms": 0,
+        "active_std_ms": 0,
+        "idle_mean_ms": 0,
+        "idle_std_ms": 0,
+        "active_fwd_packets": 0,
+        "min_segment_bytes": 0
+      },
+      "schema": "cic2017",
+      "sampling": "Smallest seeded SHA-256 priorities among unique feature vectors; label-independent selection, no class balancing.",
+      "limitation": "Model-feature equality is a decontamination proxy, not authenticated connection/session identity."
+    },
+    "web": {
+      "role": "development_web",
+      "file": "development-web.csv",
+      "sha256": "46fcd0474606ef4d063bf458a2bdd6304434917740fa814e00e43f4c0304d6e4",
+      "rows": 59614,
+      "files": [
+        {
+          "file": "validation.csv",
+          "sha256": "f16a5f8c56b3eaa911617e66565931bb5f176d7373338f7f9227e3921fbe7927",
+          "rows": 60000,
+          "valid_rows": 60000,
+          "rejected_rows": 0,
+          "rejection_reasons": {
+            "nonfinite_or_nonnumeric": 0,
+            "negative": 0,
+            "above_maximum": 0,
+            "fractional_count": 0,
+            "missing_label": 0
+          }
+        }
+      ],
+      "label_counts": {
+        "Benign": 58805,
+        "Web Attack \u00c3\u00af\u00c2\u00bf\u00c2\u00bd Brute Force": 567,
+        "Web Attack \u00c3\u00af\u00c2\u00bf\u00c2\u00bd XSS": 234,
+        "Web Attack \u00c3\u00af\u00c2\u00bf\u00c2\u00bd Sql Injection": 8
+      },
+      "overlap_removed": 386,
+      "duplicates_removed": 0,
+      "eligible_unique_vectors": 59614,
+      "rich_missing_cells": {
+        "fwd_length_min": 0,
+        "fwd_length_max": 0,
+        "fwd_length_mean": 0,
+        "fwd_length_std": 0,
+        "bwd_length_min": 0,
+        "bwd_length_max": 0,
+        "bwd_length_mean": 0,
+        "bwd_length_std": 0,
+        "packet_length_std": 0,
+        "iat_std_ms": 0,
+        "iat_min_ms": 91,
+        "iat_max_ms": 0,
+        "fwd_iat_mean_ms": 0,
+        "fwd_iat_std_ms": 0,
+        "bwd_iat_mean_ms": 0,
+        "bwd_iat_std_ms": 0,
+        "fin_count": 0,
+        "psh_count": 0,
+        "ack_count": 0,
+        "urg_count": 0,
+        "fwd_header_bytes": 0,
+        "bwd_header_bytes": 0,
+        "init_window_fwd": 28287,
+        "init_window_bwd": 34460,
+        "active_mean_ms": 0,
+        "active_std_ms": 0,
+        "idle_mean_ms": 0,
+        "idle_std_ms": 0,
+        "active_fwd_packets": 0,
+        "min_segment_bytes": 0
+      },
+      "schema": "cic2017",
+      "sampling": "Smallest seeded SHA-256 priorities among unique feature vectors; label-independent selection, no class balancing.",
+      "limitation": "Model-feature equality is a decontamination proxy, not authenticated connection/session identity."
+    },
+    "ddos": {
+      "role": "development_ddos",
+      "file": "development-ddos.csv",
+      "sha256": "96fdc1bdfa06165bbc0dba37916a27240b4a503cce88071d02be3b6803f2da76",
+      "rows": 79901,
+      "files": [
+        {
+          "file": "final.csv",
+          "sha256": "b2bbff899c3814fa4957732a4d16872e0e63d78cc355f56aef1065719db6be8c",
+          "rows": 80000,
+          "valid_rows": 80000,
+          "rejected_rows": 0,
+          "rejection_reasons": {
+            "nonfinite_or_nonnumeric": 0,
+            "negative": 0,
+            "above_maximum": 0,
+            "fractional_count": 0,
+            "missing_label": 0
+          }
+        }
+      ],
+      "label_counts": {
+        "DDoS": 46869,
+        "Benign": 33032
+      },
+      "overlap_removed": 99,
+      "duplicates_removed": 0,
+      "eligible_unique_vectors": 79901,
+      "rich_missing_cells": {
+        "fwd_length_min": 0,
+        "fwd_length_max": 0,
+        "fwd_length_mean": 0,
+        "fwd_length_std": 0,
+        "bwd_length_min": 0,
+        "bwd_length_max": 0,
+        "bwd_length_mean": 0,
+        "bwd_length_std": 0,
+        "packet_length_std": 0,
+        "iat_std_ms": 0,
+        "iat_min_ms": 30,
+        "iat_max_ms": 0,
+        "fwd_iat_mean_ms": 0,
+        "fwd_iat_std_ms": 0,
+        "bwd_iat_mean_ms": 0,
+        "bwd_iat_std_ms": 0,
+        "fin_count": 0,
+        "psh_count": 0,
+        "ack_count": 0,
+        "urg_count": 0,
+        "fwd_header_bytes": 0,
+        "bwd_header_bytes": 0,
+        "init_window_fwd": 10250,
+        "init_window_bwd": 29872,
+        "active_mean_ms": 0,
+        "active_std_ms": 0,
+        "idle_mean_ms": 0,
+        "idle_std_ms": 0,
+        "active_fwd_packets": 0,
+        "min_segment_bytes": 0
+      },
+      "schema": "cic2017",
+      "sampling": "Smallest seeded SHA-256 priorities among unique feature vectors; label-independent selection, no class balancing.",
+      "limitation": "Model-feature equality is a decontamination proxy, not authenticated connection/session identity."
+    }
+  },
+  "final_transfer_evaluation": {
+    "format_version": 5,
+    "evaluated_at": "2026-11-29T11:57:09.533755+00:00",
+    "selected": {
+      "rows": 80000,
+      "label_counts": {
+        "Benign": 65994,
+        "Bot": 14006
+      },
+      "precision": 0.0125,
+      "recall": 0.0010709695844638013,
+      "f1": 0.0019729054320662895,
+      "macro_attack_recall": 0.0010709695844638013,
+      "benign_false_positive_rate": 0.017956177834348577,
+      "average_precision": 0.4102103599221301,
+      "confusion_labels": [
+        "Benign",
+        "Attack"
+      ],
+      "confusion_matrix": [
+        [
+          64809,
+          1185
+        ],
+        [
+          13991,
+          15
+        ]
+      ],
+      "per_attack": {
+        "Bot": {
+          "rows": 14006,
+          "recall": 0.0010709695844638013,
+          "known_to_classifier": true
+        }
+      },
+      "threshold": 0.8210077494778218,
+      "decision_rule": "score > threshold"
+    },
+    "compact": {
+      "rows": 80000,
+      "label_counts": {
+        "Benign": 65994,
+        "Bot": 14006
+      },
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "macro_attack_recall": 0.0,
+      "benign_false_positive_rate": 0.026047822529320846,
+      "average_precision": 0.4644769212433177,
+      "confusion_labels": [
+        "Benign",
+        "Attack"
+      ],
+      "confusion_matrix": [
+        [
+          64275,
+          1719
+        ],
+        [
+          14006,
+          0
+        ]
+      ],
+      "per_attack": {
+        "Bot": {
+          "rows": 14006,
+          "recall": 0.0,
+          "known_to_classifier": true
+        }
+      },
+      "threshold": 1.3237309380558522,
+      "decision_rule": "score > threshold"
+    },
+    "source_adapter": {
+      "adapter": "Fixed CICFlowMeter-V3 header/nominal-unit mapping; no target fitting.",
+      "source_rows": 1048575,
+      "base_rejected": 0,
+      "limitation": "Names and nominal units do not establish identical extractor semantics across dataset versions."
+    },
+    "final_preparation": {
+      "role": "official_2018_final",
+      "file": "final.csv",
+      "sha256": "b8f35feda713d99120a297e2144395bad4136cf898b7c38eabd371442b5cdcfc",
+      "rows": 80000,
+      "files": [
+        {
+          "file": "Friday-02-03-2018_TrafficForML_CICFlowMeter.csv",
+          "sha256": "d96f38e7496aba83475031e6fb8c6fdf1abf6aa1b71325a917798f3c7de93de1",
+          "rows": 1048575,
+          "valid_rows": 1048575,
+          "rejected_rows": 0,
+          "rejection_reasons": {
+            "nonfinite_or_nonnumeric": 0,
+            "negative": 0,
+            "above_maximum": 0,
+            "fractional_count": 0,
+            "missing_label": 0
+          }
+        }
+      ],
+      "label_counts": {
+        "Benign": 65994,
+        "Bot": 14006
+      },
+      "overlap_removed": 495,
+      "duplicates_removed": 224453,
+      "eligible_unique_vectors": 823627,
+      "rich_missing_cells": {
+        "fwd_length_min": 0,
+        "fwd_length_max": 0,
+        "fwd_length_mean": 0,
+        "fwd_length_std": 0,
+        "bwd_length_min": 0,
+        "bwd_length_max": 0,
+        "bwd_length_mean": 0,
+        "bwd_length_std": 0,
+        "packet_length_std": 0,
+        "iat_std_ms": 0,
+        "iat_min_ms": 0,
+        "iat_max_ms": 0,
+        "fwd_iat_mean_ms": 0,
+        "fwd_iat_std_ms": 0,
+        "bwd_iat_mean_ms": 0,
+        "bwd_iat_std_ms": 0,
+        "fin_count": 0,
+        "psh_count": 0,
+        "ack_count": 0,
+        "urg_count": 0,
+        "fwd_header_bytes": 0,
+        "bwd_header_bytes": 0,
+        "init_window_fwd": 216083,
+        "init_window_bwd": 514380,
+        "active_mean_ms": 0,
+        "active_std_ms": 0,
+        "idle_mean_ms": 0,
+        "idle_std_ms": 0,
+        "active_fwd_packets": 0,
+        "min_segment_bytes": 0
+      },
+      "schema": "cic2018",
+      "sampling": "Smallest seeded SHA-256 priorities among unique feature vectors; label-independent selection, no class balancing.",
+      "limitation": "Model-feature equality is a decontamination proxy, not authenticated connection/session identity."
+    },
+    "selection_changed_after_test": false,
+    "historical_comparators": {
+      "previous_no_bot_model": {
+        "rows": 80000,
+        "label_counts": {
+          "Benign": 65994,
+          "Bot": 14006
+        },
+        "precision": 0.01212471131639723,
+        "recall": 0.0014993574182493217,
+        "f1": 0.002668699961875715,
+        "macro_attack_recall": 0.0014993574182493217,
+        "benign_false_positive_rate": 0.025926599387823136,
+        "average_precision": 0.20977972384166785,
+        "confusion_labels": [
+          "Benign",
+          "Attack"
+        ],
+        "confusion_matrix": [
+          [
+            64283,
+            1711
+          ],
+          [
+            13985,
+            21
+          ]
+        ],
+        "per_attack": {
+          "Bot": {
+            "rows": 14006,
+            "recall": 0.0014993574182493217,
+            "known_to_classifier": false
+          }
+        },
+        "threshold": 1.092873039799012,
+        "decision_rule": "score > threshold"
+      }
+    },
+    "classifier_metrics": {
+      "classes_present": [
+        "Benign",
+        "Bot"
+      ],
+      "supported_macro_f1": 0.45187524905886983,
+      "report": {
+        "Benign": {
+          "precision": 0.8247010954616588,
+          "recall": 0.9981664999848471,
+          "f1-score": 0.9031802507729538,
+          "support": 65994.0
+        },
+        "Bot": {
+          "precision": 0.17391304347826086,
+          "recall": 0.000285591889190347,
+          "f1-score": 0.0005702473447858009,
+          "support": 14006.0
+        },
+        "DoS GoldenEye": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "DoS Hulk": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "DoS Slowhttptest": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "DoS slowloris": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "FTP-Patator": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "Heartbleed": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "SSH-Patator": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "accuracy": 0.8234625,
+        "macro avg": {
+          "precision": 0.11095712654887996,
+          "recall": 0.11093912131933749,
+          "f1-score": 0.10041672201308219,
+          "support": 80000.0
+        },
+        "weighted avg": {
+          "precision": 0.7107643772606654,
+          "recall": 0.8234625,
+          "f1-score": 0.7451558044227672,
+          "support": 80000.0
+        }
+      },
+      "bot_identification_recall": 0.000285591889190347,
+      "end_to_end_bot_identification_recall": 0.000285591889190347
+    },
+    "freeze_sha256": "32ba54f5f28965e8594ec9ed5a649874f4cea3ff7b0e7039a0be90f5a313ee34",
+    "claim": "Known Bot-class cross-dataset transfer: Bot labels are explicitly fitted on 2017. Official 2018 features/statistics/labels do not select or fit the model. This is not unseen-Bot or zero-day detection."
+  },
+  "test_rows": 80000,
+  "evaluation_stage": "evaluated_once_after_freeze",
+  "metrics_scope": "Official CSE-CIC-IDS2018 Bot transfer",
+  "freeze_record": {
+    "format_version": 5,
+    "frozen_at": "2026-11-29T11:53:41.739864+00:00",
+    "prediction_code_sha256": {
+      "robust.py": "093aeb77979db8bf82b1599a16e7dda21413d5f5de83b68a40af9173910bad5b",
+      "known_bot.py": "df0b70e11170c3326717f274c637d7b7915a68210d994e023f6bc2c5c28f69c0",
+      "autoencoder.py": "0b04447e42c889a971f41d2600852ade181206290b3b74d46878a30eec95ae34",
+      "cic2018.py": "8287772770e3f981653cb0659994f4b4eb83c6dabc43b185be1a86f14f4bc8fd",
+      "fast_eval_data.py": "da16ddcdb5a9e0f7f522c65cc3655bddda03c9ce5e4a94417d1602c3cccfc0b7",
+      "research_model.py": "33302746b28941c5362b7727c2fbaf876d8cbff167c78969de9c965caca04b88",
+      "rich_features.py": "9a49a19dc34b483659ddd67c61b8495ed2cfec159c15f45ad26881e80bea5278",
+      "research_data.py": "319be303cce0a676162cf5ea4dc4930dbc1024ff7dd42cbc6eb39ee8df225206"
+    },
+    "protocol_sha256": "dcd285510c8a0c8fbb75f3e04d7eddb7e2da93292c723c90b31dfbfc3a8d51eb",
+    "development_sha256": "16394eef22d57165edf1f2d2aeb2174eec9529417d297b2088fadeb991ff1498",
+    "feature_index_sha256": "fbbcbc4f726a3ea5537a4417920541939f2a95934aeeeedc1134e49ce72605a8",
+    "selected_sha256": "a1a37e9361c0c9fb11369db8d6bdd6f73083e865b2ccd7724b73ce2213296b8d",
+    "compact_sha256": "588904b8829967e876cb4c289530bb2585c9561652a4147f8f1293a4ae51c6c5",
+    "final_source_sha256": "d96f38e7496aba83475031e6fb8c6fdf1abf6aa1b71325a917798f3c7de93de1",
+    "final_source_file": "Friday-02-03-2018_TrafficForML_CICFlowMeter.csv",
+    "final_limit": 80000,
+    "historical_comparators": [
+      {
+        "name": "previous_no_bot_model",
+        "run": "cic-experiment-02",
+        "file": "rich_no_port_hgb_if.joblib",
+        "sha256": "cc5ae6ec9ddef0353c3ec6aa041ee073fb85997e7bf42ea198e2919954756b85"
+      }
+    ],
+    "evaluation_audit_added_at": "2026-11-29T11:55:09.364604+00:00",
+    "evaluation_audit_note": "Before any 2018 data row/label is parsed, record the previous project model as an additional immutable comparator and enable supported-class identification metrics. No selected weights, thresholds, training data, or scoring functions changed."
+  },
+  "metrics": {
+    "known_macro_f1": 0.45187524905886983,
+    "known_test_rows": 80000,
+    "unseen_anomaly_recall": null,
+    "benign_anomaly_false_positive_rate": null,
+    "hybrid_binary": {
+      "rows": 80000,
+      "label_counts": {
+        "Benign": 65994,
+        "Bot": 14006
+      },
+      "precision": 0.0125,
+      "recall": 0.0010709695844638013,
+      "f1": 0.0019729054320662895,
+      "macro_attack_recall": 0.0010709695844638013,
+      "benign_false_positive_rate": 0.017956177834348577,
+      "average_precision": 0.4102103599221301,
+      "confusion_labels": [
+        "Benign",
+        "Attack"
+      ],
+      "confusion_matrix": [
+        [
+          64809,
+          1185
+        ],
+        [
+          13991,
+          15
+        ]
+      ],
+      "per_attack": {
+        "Bot": {
+          "rows": 14006,
+          "recall": 0.0010709695844638013,
+          "known_to_classifier": true
+        }
+      },
+      "threshold": 0.8210077494778218,
+      "decision_rule": "score > threshold"
+    }
+  },
+  "deployment_status": "research_only_failed_final_detection_check",
+  "quality_notice": "Independent 2018 Bot recall is 15/14006 (0.11%) at 1.80% benign false positives. Ranking improved, but useful Bot detection was not achieved. Do not use this model as network protection."
+}
