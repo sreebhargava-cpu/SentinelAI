@@ -6,7 +6,7 @@ import joblib
 import numpy as np
 from sklearn.ensemble import IsolationForest, RandomForestClassifier
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import classification_report, f1_score, confusion_matrix
+from sklearn.metrics import classification_report, f1_score, confusion_matrix, precision_recall_fscore_support
 from .schema import FEATURES
 
 class Engine:
@@ -53,6 +53,22 @@ class Engine:
         meta['metrics'] = dict(known_macro_f1=float(f1_score(test.label[known],pred[known],average='macro',zero_division=0)) if known.any() else None,
             known_test_rows=int(known.sum()),classification_report=classification_report(test.label[known],pred[known],zero_division=0,output_dict=True) if known.any() else {},
             confusion_labels=names,confusion_matrix=confusion_matrix(test.label[known],pred[known],labels=names).tolist())
+        all_anomalies=engine.anomaly(test[FEATURES].to_numpy(dtype=float))
+        hybrid=(pred!='Benign') | (all_anomalies>=.98)
+        actual=test.label.ne('Benign').to_numpy()
+        precision,recall,f1,_=precision_recall_fscore_support(actual,hybrid,average='binary',zero_division=0)
+        metrics=meta['metrics']
+        metrics['known_classes_in_test']=sorted(test.label[known].unique().tolist())
+        metrics['unseen_label_counts']={str(label):int(count) for label,count in test.label[~known].value_counts().items()}
+        metrics['hybrid_binary']=dict(precision=float(precision),recall=float(recall),f1=float(f1),
+            confusion_labels=['Benign','Attack'],confusion_matrix=confusion_matrix(actual,hybrid,labels=[False,True]).tolist(),
+            benign_false_positive_rate=float(hybrid[~actual].mean()) if (~actual).any() else None)
+        metrics['per_attack_detection']={}
+        for label in sorted(test.label.unique()):
+            mask=test.label.eq(label).to_numpy()
+            if label!='Benign':
+                metrics['per_attack_detection'][str(label)]=dict(rows=int(mask.sum()),known_to_classifier=label in names,
+                    anomaly_recall=float((all_anomalies[mask]>=.98).mean()),hybrid_recall=float(hybrid[mask].mean()))
         if holdout:
             unseen = test[test.label.eq(holdout)]
             scores=engine.anomaly(unseen[FEATURES].to_numpy(dtype=float))

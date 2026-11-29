@@ -22,6 +22,9 @@ def test_holdout_is_excluded_and_evaluated(trained):
     assert meta['metrics']['unseen_rows']>0
     assert 0<=meta['metrics']['unseen_anomaly_recall']<=1
     assert meta['calibration_rows']>0
+    assert meta['metrics']['per_attack_detection']['Botnet']['known_to_classifier'] is False
+    assert meta['metrics']['unseen_label_counts']['Botnet']==meta['metrics']['unseen_rows']
+    assert sum(map(sum,meta['metrics']['hybrid_binary']['confusion_matrix']))==meta['test_rows']
 
 def test_benign_only_anomaly_reference(trained):
     engine,_=trained

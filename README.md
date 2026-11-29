@@ -1,5 +1,7 @@
 # SentinelAI — Network Threat Lab
 
+[![Build and test](https://github.com/sreebhargava-cpu/SentinelAI/actions/workflows/ci.yml/badge.svg)](https://github.com/sreebhargava-cpu/SentinelAI/actions/workflows/ci.yml)
+
 A runnable intrusion detection learning project: React dashboard, FastAPI service, Random Forest classification, benign-only Isolation Forest anomaly detection, SQLite event review, CSV ingestion, and a reproducible training CLI.
 
 ## Start on Windows
@@ -28,6 +30,8 @@ The hosted static dashboard is an **illustrative browser demo**. It uses explici
 
 ## Train with real data
 
+For chunked cleaning, explicit capture splits, duplicate-feature checks, reproducible sampling, and a verified preparation manifest, follow [the real-data walkthrough](docs/REAL_DATA.md).
+
 Obtain CIC-IDS2017 from the official dataset page: https://www.unb.ca/cic/datasets/ids-2017.html. No real capture data is bundled or downloaded automatically. Put private datasets under `data/private/` (ignored by Git).
 
 ```powershell
@@ -35,7 +39,7 @@ $env:PYTHONPATH='backend'
 .venv\Scripts\python.exe -m sentinel.train --train-csv data/private/train.csv --test-csv data/private/test.csv --output models/sentinel.joblib
 ```
 
-Use independent capture days/sessions for train and test. The CLI does not infer capture boundaries, remove duplicate flows, rebalance the test set, or prove that your supplied files are independent. Check duplicates across the split and avoid splitting related flows across training and evaluation. CSV labels must include benign (`BENIGN` is normalized to `Benign`) and at least one attack class. At least 40 benign training rows are required. Labels from other datasets are preserved exactly.
+Use independent capture days/sessions for train and test. The training CLI does not infer capture boundaries, remove duplicate flows, rebalance the test set, or prove that your supplied files are independent. Run `sentinel.prepare` first for audited cleaning and duplicate-feature exclusion; see the walkthrough for its limitations. Avoid splitting related flows across training and evaluation. CSV labels must include benign (`BENIGN` is normalized to `Benign`) and at least one attack class. At least 40 benign training rows are required. Labels from other datasets are preserved exactly.
 
 An unseen attack experiment, with the exact attack label from your CSV:
 
@@ -91,6 +95,7 @@ Review status: `open`, `investigating`, `resolved`. The view retains the latest 
 .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .venv\Scripts\python.exe -m pytest -q
 npm ci
+npm run test:demo
 npm run build
 ```
 
