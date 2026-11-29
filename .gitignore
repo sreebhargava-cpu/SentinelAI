@@ -7,5 +7,6 @@ __pycache__/
 *.sqlite3*
 models/*.joblib
 data/private/
+data/example-enriched-flows.csv
 *.log
 .openai/*.tar.gz

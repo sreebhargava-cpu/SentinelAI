@@ -32,7 +32,8 @@ export function parseCSV(text){
   if(!parsed.data.length)throw Error('The CSV contains no data rows.');
   if(parsed.data.length>2000)throw Error('Use at most 2,000 rows per batch.');
   return parsed.data.map((row,index)=>{
-    for(const [name,[key,scale]] of Object.entries(aliases))if(row[key]===undefined&&row[name]!==undefined)row[key]=Number(row[name])*scale;
+    const external={'Dst Port':['dst_port',1],'Tot Fwd Pkts':['fwd_packets',1],'Tot Bwd Pkts':['bwd_packets',1],'TotLen Fwd Pkts':['fwd_bytes',1],'TotLen Bwd Pkts':['bwd_bytes',1],'Pkt Len Mean':['packet_length_mean',1],'SYN Flag Cnt':['syn_count',1],'RST Flag Cnt':['rst_count',1]};
+    for(const [name,[key,scale]] of Object.entries({...aliases,...external}))if(row[key]===undefined&&row[name]!==undefined)row[key]=Number(row[name])*scale;
     const f={};
     for(const key of features){
       if(row[key]===undefined||String(row[key]).trim()==='')throw Error(`Row ${index+2}: missing ${key}.`);
@@ -40,7 +41,7 @@ export function parseCSV(text){
       const max={duration_ms:1e12,fwd_packets:1e10,bwd_packets:1e10,fwd_bytes:1e15,bwd_bytes:1e15,packet_length_mean:1e7,iat_mean_ms:1e12,syn_count:1e10,rst_count:1e10,dst_port:65535}[key];
       if(n>max)throw Error(`Row ${index+2}: ${key} exceeds its maximum.`);f[key]=n;
     }
-    f.src_ip=row.src_ip||'unknown';f.dst_ip=row.dst_ip||'unknown';f.protocol=row.protocol||'TCP';
+    f.src_ip=row.src_ip||'unknown';f.dst_ip=row.dst_ip||'unknown';f.protocol=row.protocol||({6:'TCP',17:'UDP',1:'ICMP'}[row.Protocol])||'OTHER';
     if(!['TCP','UDP','ICMP','OTHER'].includes(f.protocol))throw Error(`Row ${index+2}: invalid protocol.`);
     return f;
   });

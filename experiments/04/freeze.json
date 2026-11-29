@@ -1,0 +1,32 @@
+{
+  "format_version": 5,
+  "frozen_at": "2026-11-29T11:53:41.739864+00:00",
+  "prediction_code_sha256": {
+    "robust.py": "093aeb77979db8bf82b1599a16e7dda21413d5f5de83b68a40af9173910bad5b",
+    "known_bot.py": "df0b70e11170c3326717f274c637d7b7915a68210d994e023f6bc2c5c28f69c0",
+    "autoencoder.py": "0b04447e42c889a971f41d2600852ade181206290b3b74d46878a30eec95ae34",
+    "cic2018.py": "8287772770e3f981653cb0659994f4b4eb83c6dabc43b185be1a86f14f4bc8fd",
+    "fast_eval_data.py": "da16ddcdb5a9e0f7f522c65cc3655bddda03c9ce5e4a94417d1602c3cccfc0b7",
+    "research_model.py": "33302746b28941c5362b7727c2fbaf876d8cbff167c78969de9c965caca04b88",
+    "rich_features.py": "9a49a19dc34b483659ddd67c61b8495ed2cfec159c15f45ad26881e80bea5278",
+    "research_data.py": "319be303cce0a676162cf5ea4dc4930dbc1024ff7dd42cbc6eb39ee8df225206"
+  },
+  "protocol_sha256": "dcd285510c8a0c8fbb75f3e04d7eddb7e2da93292c723c90b31dfbfc3a8d51eb",
+  "development_sha256": "16394eef22d57165edf1f2d2aeb2174eec9529417d297b2088fadeb991ff1498",
+  "feature_index_sha256": "fbbcbc4f726a3ea5537a4417920541939f2a95934aeeeedc1134e49ce72605a8",
+  "selected_sha256": "a1a37e9361c0c9fb11369db8d6bdd6f73083e865b2ccd7724b73ce2213296b8d",
+  "compact_sha256": "588904b8829967e876cb4c289530bb2585c9561652a4147f8f1293a4ae51c6c5",
+  "final_source_sha256": "d96f38e7496aba83475031e6fb8c6fdf1abf6aa1b71325a917798f3c7de93de1",
+  "final_source_file": "Friday-02-03-2018_TrafficForML_CICFlowMeter.csv",
+  "final_limit": 80000,
+  "historical_comparators": [
+    {
+      "name": "previous_no_bot_model",
+      "run": "cic-experiment-02",
+      "file": "rich_no_port_hgb_if.joblib",
+      "sha256": "cc5ae6ec9ddef0353c3ec6aa041ee073fb85997e7bf42ea198e2919954756b85"
+    }
+  ],
+  "evaluation_audit_added_at": "2026-11-29T11:55:09.364604+00:00",
+  "evaluation_audit_note": "Before any 2018 data row/label is parsed, record the previous project model as an additional immutable comparator and enable supported-class identification metrics. No selected weights, thresholds, training data, or scoring functions changed."
+}

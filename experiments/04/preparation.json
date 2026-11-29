@@ -1,0 +1,292 @@
+{
+  "train": {
+    "role": "train",
+    "files": [
+      {
+        "file": "train.csv",
+        "sha256": "7aed8cdf693a51c7e37debbb065683196d377ca2835590e5fa4cbbc1d709f9b1",
+        "rows": 120061,
+        "valid_rows": 120061,
+        "rejected_rows": 0,
+        "rejection_reasons": {
+          "nonfinite_or_nonnumeric": 0,
+          "negative": 0,
+          "above_maximum": 0,
+          "fractional_count": 0,
+          "missing_label": 0
+        }
+      },
+      {
+        "file": "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+        "sha256": "53a41c24d570ea83b7ac55b2e94df94e7a8216aeb80a2af0246b6bc8bb543000",
+        "rows": 191033,
+        "valid_rows": 191024,
+        "rejected_rows": 9,
+        "rejection_reasons": {
+          "nonfinite_or_nonnumeric": 0,
+          "negative": 9,
+          "above_maximum": 0,
+          "fractional_count": 0,
+          "missing_label": 0
+        }
+      }
+    ],
+    "base_rejected": 9,
+    "overlap_removed": 0,
+    "duplicates_removed": 7506,
+    "rich_missing_cells": {
+      "fwd_length_min": 0,
+      "fwd_length_max": 0,
+      "fwd_length_mean": 0,
+      "fwd_length_std": 0,
+      "bwd_length_min": 0,
+      "bwd_length_max": 0,
+      "bwd_length_mean": 0,
+      "bwd_length_std": 0,
+      "packet_length_std": 0,
+      "iat_std_ms": 0,
+      "iat_min_ms": 348,
+      "iat_max_ms": 0,
+      "fwd_iat_mean_ms": 0,
+      "fwd_iat_std_ms": 0,
+      "bwd_iat_mean_ms": 0,
+      "bwd_iat_std_ms": 0,
+      "fin_count": 0,
+      "psh_count": 0,
+      "ack_count": 0,
+      "urg_count": 0,
+      "fwd_header_bytes": 0,
+      "bwd_header_bytes": 0,
+      "init_window_fwd": 123192,
+      "init_window_bwd": 161610,
+      "active_mean_ms": 0,
+      "active_std_ms": 0,
+      "idle_mean_ms": 0,
+      "idle_std_ms": 0,
+      "active_fwd_packets": 0,
+      "min_segment_bytes": 0
+    },
+    "deduplication": "SHA-256 of the 40-field enriched raw feature contract, excluding labels. Training label conflicts resolved within training only. Later roles never update training selections. Cross-role overlap removed without consulting labels.",
+    "caveat": "Feature-vector equality is a proxy, not authenticated connection/session identity. File boundaries are the available capture-group proxy.",
+    "training_conflict_vectors": 1,
+    "candidate_label_counts": {
+      "Benign": 241565,
+      "Bot": 1953,
+      "DoS GoldenEye": 10286,
+      "DoS Hulk": 29999,
+      "DoS Slowhttptest": 5228,
+      "DoS slowloris": 5384,
+      "FTP-Patator": 5933,
+      "Heartbleed": 11,
+      "SSH-Patator": 3219
+    },
+    "rows": 122013,
+    "label_counts": {
+      "Benign": 60000,
+      "DoS Hulk": 29999,
+      "DoS GoldenEye": 10286,
+      "FTP-Patator": 5933,
+      "DoS slowloris": 5384,
+      "DoS Slowhttptest": 5228,
+      "SSH-Patator": 3219,
+      "Bot": 1953,
+      "Heartbleed": 11
+    },
+    "sha256": "ee87693ff6963b186b97d69c6f3208ccca2a6dd7ec1fa6b336822e99ec1fa60b",
+    "file": "train.csv",
+    "sampling": "Per-class caps on training only; uniform seeded feature-vector sample for all other roles."
+  },
+  "calibration": {
+    "role": "calibration",
+    "file": "calibration.csv",
+    "sha256": "c7572f4b62597399688048120b1b5acfb607b336b3eb5d545f04cda5b5c52cac",
+    "rows": 39959,
+    "files": [
+      {
+        "file": "calibration.csv",
+        "sha256": "7a42d750472168a9f53dfe19785f41d08f042d73c30e2d3eff631a0c4f7dbdf0",
+        "rows": 40000,
+        "valid_rows": 40000,
+        "rejected_rows": 0,
+        "rejection_reasons": {
+          "nonfinite_or_nonnumeric": 0,
+          "negative": 0,
+          "above_maximum": 0,
+          "fractional_count": 0,
+          "missing_label": 0
+        }
+      }
+    ],
+    "label_counts": {
+      "Benign": 39959
+    },
+    "overlap_removed": 41,
+    "duplicates_removed": 0,
+    "eligible_unique_vectors": 39959,
+    "rich_missing_cells": {
+      "fwd_length_min": 0,
+      "fwd_length_max": 0,
+      "fwd_length_mean": 0,
+      "fwd_length_std": 0,
+      "bwd_length_min": 0,
+      "bwd_length_max": 0,
+      "bwd_length_mean": 0,
+      "bwd_length_std": 0,
+      "packet_length_std": 0,
+      "iat_std_ms": 0,
+      "iat_min_ms": 42,
+      "iat_max_ms": 0,
+      "fwd_iat_mean_ms": 0,
+      "fwd_iat_std_ms": 0,
+      "bwd_iat_mean_ms": 0,
+      "bwd_iat_std_ms": 0,
+      "fin_count": 0,
+      "psh_count": 0,
+      "ack_count": 0,
+      "urg_count": 0,
+      "fwd_header_bytes": 0,
+      "bwd_header_bytes": 0,
+      "init_window_fwd": 16878,
+      "init_window_bwd": 21687,
+      "active_mean_ms": 0,
+      "active_std_ms": 0,
+      "idle_mean_ms": 0,
+      "idle_std_ms": 0,
+      "active_fwd_packets": 0,
+      "min_segment_bytes": 0
+    },
+    "schema": "cic2017",
+    "sampling": "Smallest seeded SHA-256 priorities among unique feature vectors; label-independent selection, no class balancing.",
+    "limitation": "Model-feature equality is a decontamination proxy, not authenticated connection/session identity."
+  },
+  "web": {
+    "role": "development_web",
+    "file": "development-web.csv",
+    "sha256": "46fcd0474606ef4d063bf458a2bdd6304434917740fa814e00e43f4c0304d6e4",
+    "rows": 59614,
+    "files": [
+      {
+        "file": "validation.csv",
+        "sha256": "f16a5f8c56b3eaa911617e66565931bb5f176d7373338f7f9227e3921fbe7927",
+        "rows": 60000,
+        "valid_rows": 60000,
+        "rejected_rows": 0,
+        "rejection_reasons": {
+          "nonfinite_or_nonnumeric": 0,
+          "negative": 0,
+          "above_maximum": 0,
+          "fractional_count": 0,
+          "missing_label": 0
+        }
+      }
+    ],
+    "label_counts": {
+      "Benign": 58805,
+      "Web Attack \u00c3\u00af\u00c2\u00bf\u00c2\u00bd Brute Force": 567,
+      "Web Attack \u00c3\u00af\u00c2\u00bf\u00c2\u00bd XSS": 234,
+      "Web Attack \u00c3\u00af\u00c2\u00bf\u00c2\u00bd Sql Injection": 8
+    },
+    "overlap_removed": 386,
+    "duplicates_removed": 0,
+    "eligible_unique_vectors": 59614,
+    "rich_missing_cells": {
+      "fwd_length_min": 0,
+      "fwd_length_max": 0,
+      "fwd_length_mean": 0,
+      "fwd_length_std": 0,
+      "bwd_length_min": 0,
+      "bwd_length_max": 0,
+      "bwd_length_mean": 0,
+      "bwd_length_std": 0,
+      "packet_length_std": 0,
+      "iat_std_ms": 0,
+      "iat_min_ms": 91,
+      "iat_max_ms": 0,
+      "fwd_iat_mean_ms": 0,
+      "fwd_iat_std_ms": 0,
+      "bwd_iat_mean_ms": 0,
+      "bwd_iat_std_ms": 0,
+      "fin_count": 0,
+      "psh_count": 0,
+      "ack_count": 0,
+      "urg_count": 0,
+      "fwd_header_bytes": 0,
+      "bwd_header_bytes": 0,
+      "init_window_fwd": 28287,
+      "init_window_bwd": 34460,
+      "active_mean_ms": 0,
+      "active_std_ms": 0,
+      "idle_mean_ms": 0,
+      "idle_std_ms": 0,
+      "active_fwd_packets": 0,
+      "min_segment_bytes": 0
+    },
+    "schema": "cic2017",
+    "sampling": "Smallest seeded SHA-256 priorities among unique feature vectors; label-independent selection, no class balancing.",
+    "limitation": "Model-feature equality is a decontamination proxy, not authenticated connection/session identity."
+  },
+  "ddos": {
+    "role": "development_ddos",
+    "file": "development-ddos.csv",
+    "sha256": "96fdc1bdfa06165bbc0dba37916a27240b4a503cce88071d02be3b6803f2da76",
+    "rows": 79901,
+    "files": [
+      {
+        "file": "final.csv",
+        "sha256": "b2bbff899c3814fa4957732a4d16872e0e63d78cc355f56aef1065719db6be8c",
+        "rows": 80000,
+        "valid_rows": 80000,
+        "rejected_rows": 0,
+        "rejection_reasons": {
+          "nonfinite_or_nonnumeric": 0,
+          "negative": 0,
+          "above_maximum": 0,
+          "fractional_count": 0,
+          "missing_label": 0
+        }
+      }
+    ],
+    "label_counts": {
+      "DDoS": 46869,
+      "Benign": 33032
+    },
+    "overlap_removed": 99,
+    "duplicates_removed": 0,
+    "eligible_unique_vectors": 79901,
+    "rich_missing_cells": {
+      "fwd_length_min": 0,
+      "fwd_length_max": 0,
+      "fwd_length_mean": 0,
+      "fwd_length_std": 0,
+      "bwd_length_min": 0,
+      "bwd_length_max": 0,
+      "bwd_length_mean": 0,
+      "bwd_length_std": 0,
+      "packet_length_std": 0,
+      "iat_std_ms": 0,
+      "iat_min_ms": 30,
+      "iat_max_ms": 0,
+      "fwd_iat_mean_ms": 0,
+      "fwd_iat_std_ms": 0,
+      "bwd_iat_mean_ms": 0,
+      "bwd_iat_std_ms": 0,
+      "fin_count": 0,
+      "psh_count": 0,
+      "ack_count": 0,
+      "urg_count": 0,
+      "fwd_header_bytes": 0,
+      "bwd_header_bytes": 0,
+      "init_window_fwd": 10250,
+      "init_window_bwd": 29872,
+      "active_mean_ms": 0,
+      "active_std_ms": 0,
+      "idle_mean_ms": 0,
+      "idle_std_ms": 0,
+      "active_fwd_packets": 0,
+      "min_segment_bytes": 0
+    },
+    "schema": "cic2017",
+    "sampling": "Smallest seeded SHA-256 priorities among unique feature vectors; label-independent selection, no class balancing.",
+    "limitation": "Model-feature equality is a decontamination proxy, not authenticated connection/session identity."
+  }
+}

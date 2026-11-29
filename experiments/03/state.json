@@ -1,0 +1,5 @@
+{
+  "stage": "rejected-before-final",
+  "freeze_sha256": "a5d845c55c9ac569f96c67269e9b7ebc607c9757856aa074d4d3f3c99a934d3d",
+  "reason": "No candidate met a useful worst-capture detection level at the fixed false-positive budget; final 2018 labels remain unopened."
+}

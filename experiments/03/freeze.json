@@ -1,0 +1,21 @@
+{
+  "format_version": 4,
+  "frozen_at": "2026-11-29T11:46:13.798588+00:00",
+  "prediction_code_sha256": {
+    "robust.py": "55dc22b0c27fb216424648185f17de91e2887420807d5fa6c79bc9076f1307a0",
+    "autoencoder.py": "0b04447e42c889a971f41d2600852ade181206290b3b74d46878a30eec95ae34",
+    "cic2018.py": "8287772770e3f981653cb0659994f4b4eb83c6dabc43b185be1a86f14f4bc8fd",
+    "fast_eval_data.py": "da16ddcdb5a9e0f7f522c65cc3655bddda03c9ce5e4a94417d1602c3cccfc0b7",
+    "research_model.py": "33302746b28941c5362b7727c2fbaf876d8cbff167c78969de9c965caca04b88",
+    "rich_features.py": "9a49a19dc34b483659ddd67c61b8495ed2cfec159c15f45ad26881e80bea5278",
+    "research_data.py": "319be303cce0a676162cf5ea4dc4930dbc1024ff7dd42cbc6eb39ee8df225206"
+  },
+  "protocol_sha256": "e3f57050c39fd9684e29b65a81366610ef5054c4497b4af1b5959011d01f8776",
+  "development_sha256": "4d40ec80d677d8179a7d5223f50aa80ad89b633cd93f1b4f4afebe491e443900",
+  "feature_index_sha256": "3b9ed869d72f9edc71bbf18a78cdd1381b053ebe194e991cfc1141a563b47ae9",
+  "selected_sha256": "3b5e173fd9d91ea694b7dc5201be6201fa6c43f31af609a28863aa7048ae26dc",
+  "compact_sha256": "ef6589773ffeff15d321346b90aa285dd86fae0b9f021d9e9688ad036c393462",
+  "final_source_sha256": "d96f38e7496aba83475031e6fb8c6fdf1abf6aa1b71325a917798f3c7de93de1",
+  "final_source_file": "Friday-02-03-2018_TrafficForML_CICFlowMeter.csv",
+  "final_limit": 80000
+}

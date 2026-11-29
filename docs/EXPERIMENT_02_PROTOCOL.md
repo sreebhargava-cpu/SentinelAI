@@ -50,3 +50,11 @@ $env:PYTHONPATH='backend'
 ```
 
 Use a new output directory for a new development experiment. Do not recreate runs merely to choose a favourable final score. The trained binary stays outside Git; aggregate records and source code may be published. The static hosted Site remains a browser demo; Python inference runs locally.
+
+To create an importable, label-free batch from a prepared capture:
+
+```powershell
+.venv\Scripts\python.exe -m sentinel.export_batch --csv data/private/cic-experiment-02/validation.csv --output data/private/validation-batch.csv --rows 500
+```
+
+The exporter enforces the dashboard's 2,000-row and 2 MB limits, removes labels/identifiers, and refuses to overwrite an existing file. It does not fit or tune a model.

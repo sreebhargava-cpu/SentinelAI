@@ -13,6 +13,7 @@ from .engine import Engine
 from .store import Store
 from .rich_features import EXTRA_SPECS, canonical_rich
 from .schema import Flow
+from .cic2018 import adapt_header
 
 EnrichedFlow=create_model('EnrichedFlow',__base__=Flow,**{
     name:(float|None,Field(default=None,ge=spec[2],le=spec[3])) for name,spec in EXTRA_SPECS.items()})
@@ -96,8 +97,13 @@ def create_app(model_path=None,db_path=None):
             raw=pd.read_csv(io.BytesIO(b''.join(chunks)))
             enriched=app.state.engine.artifact['metadata'].get('requires_enriched',False)
             if enriched:
-                frame,_,_=canonical_rich(raw,require_label=False)
+                input_frame=adapt_header(raw) if 'Dst Port' in raw.columns.str.strip() else raw
+                frame,_,_=canonical_rich(input_frame,require_label=False)
                 if len(frame)!=len(raw): raise ValueError('Invalid base measurements in CSV; no rows were imported.')
+                for name in ['src_ip','dst_ip','protocol']:
+                    if name in raw:frame[name]=raw.loc[frame.index,name]
+                if 'protocol' not in frame and 'Protocol' in raw:
+                    frame['protocol']=pd.to_numeric(raw.loc[frame.index,'Protocol'],errors='coerce').map({6:'TCP',17:'UDP',1:'ICMP'}).fillna('OTHER')
             else:
                 frame=normalize(raw)
             if len(frame)>2000: raise ValueError('Import supports at most 2,000 rows per batch.')

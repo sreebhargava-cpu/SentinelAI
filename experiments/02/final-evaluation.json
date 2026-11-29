@@ -1,0 +1,235 @@
+{
+  "format_version": 3,
+  "evaluated_at": "2026-11-29T11:24:13.227980+00:00",
+  "selected": "rich_no_port_hgb_if",
+  "freeze_sha256": "39451aa0df0b17ac5e9e5c1ccabc26017366de55ca4b3782755a6264c4e5a39a",
+  "final_preparation": {
+    "role": "final",
+    "files": [
+      {
+        "file": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "sha256": "6ff1580f5f81c0ae28a26f7631721018577f5f7c5e0feac28b795fcfe7b411ee",
+        "rows": 225745,
+        "valid_rows": 225743,
+        "rejected_rows": 2,
+        "rejection_reasons": {
+          "nonfinite_or_nonnumeric": 0,
+          "negative": 2,
+          "above_maximum": 0,
+          "fractional_count": 0,
+          "missing_label": 0
+        }
+      }
+    ],
+    "base_rejected": 2,
+    "overlap_removed": 5538,
+    "duplicates_removed": 1369,
+    "rich_missing_cells": {
+      "fwd_length_min": 0,
+      "fwd_length_max": 0,
+      "fwd_length_mean": 0,
+      "fwd_length_std": 0,
+      "bwd_length_min": 0,
+      "bwd_length_max": 0,
+      "bwd_length_mean": 0,
+      "bwd_length_std": 0,
+      "packet_length_std": 0,
+      "iat_std_ms": 0,
+      "iat_min_ms": 106,
+      "iat_max_ms": 0,
+      "fwd_iat_mean_ms": 0,
+      "fwd_iat_std_ms": 0,
+      "bwd_iat_mean_ms": 0,
+      "bwd_iat_std_ms": 0,
+      "fin_count": 0,
+      "psh_count": 0,
+      "ack_count": 0,
+      "urg_count": 0,
+      "fwd_header_bytes": 0,
+      "bwd_header_bytes": 0,
+      "init_window_fwd": 32925,
+      "init_window_bwd": 88299,
+      "active_mean_ms": 0,
+      "active_std_ms": 0,
+      "idle_mean_ms": 0,
+      "idle_std_ms": 0,
+      "active_fwd_packets": 0,
+      "min_segment_bytes": 0
+    },
+    "deduplication": "SHA-256 of the 40-field enriched raw feature contract, excluding labels. Training label conflicts resolved within training only. Later roles never update training selections. Cross-role overlap removed without consulting labels.",
+    "caveat": "Feature-vector equality is a proxy, not authenticated connection/session identity. File boundaries are the available capture-group proxy.",
+    "training_conflict_vectors": 0,
+    "candidate_label_counts": {
+      "Benign": 90821,
+      "DDoS": 128015
+    },
+    "rows": 80000,
+    "label_counts": {
+      "DDoS": 46869,
+      "Benign": 33131
+    },
+    "sha256": "b2bbff899c3814fa4957732a4d16872e0e63d78cc355f56aef1065719db6be8c",
+    "file": "final.csv",
+    "sampling": "Per-class caps on training only; uniform seeded feature-vector sample for all other roles."
+  },
+  "comparisons": [
+    {
+      "name": "compact_rf_if",
+      "metrics": {
+        "rows": 80000,
+        "label_counts": {
+          "Benign": 33131,
+          "DDoS": 46869
+        },
+        "precision": 0.9751706626706627,
+        "recall": 0.999701295099106,
+        "f1": 0.9872836267475794,
+        "macro_attack_recall": 0.999701295099106,
+        "benign_false_positive_rate": 0.03600857203223567,
+        "average_precision": 0.9931156693516587,
+        "confusion_labels": [
+          "Benign",
+          "Attack"
+        ],
+        "confusion_matrix": [
+          [
+            31938,
+            1193
+          ],
+          [
+            14,
+            46855
+          ]
+        ],
+        "per_attack": {
+          "DDoS": {
+            "rows": 46869,
+            "recall": 0.999701295099106,
+            "known_to_classifier": false
+          }
+        },
+        "threshold": 1.1392458612515983,
+        "decision_rule": "score > threshold"
+      }
+    },
+    {
+      "name": "rich_rf_if",
+      "metrics": {
+        "rows": 80000,
+        "label_counts": {
+          "Benign": 33131,
+          "DDoS": 46869
+        },
+        "precision": 0.8298703918503202,
+        "recall": 0.7021912138087009,
+        "f1": 0.7607105296612618,
+        "macro_attack_recall": 0.7021912138087009,
+        "benign_false_positive_rate": 0.20364613202136972,
+        "average_precision": 0.9360926954361195,
+        "confusion_labels": [
+          "Benign",
+          "Attack"
+        ],
+        "confusion_matrix": [
+          [
+            26384,
+            6747
+          ],
+          [
+            13958,
+            32911
+          ]
+        ],
+        "per_attack": {
+          "DDoS": {
+            "rows": 46869,
+            "recall": 0.7021912138087009,
+            "known_to_classifier": false
+          }
+        },
+        "threshold": 1.0059319013301045,
+        "decision_rule": "score > threshold"
+      }
+    },
+    {
+      "name": "rich_no_port_rf_if",
+      "metrics": {
+        "rows": 80000,
+        "label_counts": {
+          "Benign": 33131,
+          "DDoS": 46869
+        },
+        "precision": 0.8661786406643326,
+        "recall": 0.6387164223687298,
+        "f1": 0.7352572761881371,
+        "macro_attack_recall": 0.6387164223687298,
+        "benign_false_positive_rate": 0.13959735595062026,
+        "average_precision": 0.9227839507641853,
+        "confusion_labels": [
+          "Benign",
+          "Attack"
+        ],
+        "confusion_matrix": [
+          [
+            28506,
+            4625
+          ],
+          [
+            16933,
+            29936
+          ]
+        ],
+        "per_attack": {
+          "DDoS": {
+            "rows": 46869,
+            "recall": 0.6387164223687298,
+            "known_to_classifier": false
+          }
+        },
+        "threshold": 1.0506520100912808,
+        "decision_rule": "score > threshold"
+      }
+    },
+    {
+      "name": "rich_no_port_hgb_if",
+      "metrics": {
+        "rows": 80000,
+        "label_counts": {
+          "Benign": 33131,
+          "DDoS": 46869
+        },
+        "precision": 0.7074460870744609,
+        "recall": 0.22257782329471507,
+        "f1": 0.33861884281424975,
+        "macro_attack_recall": 0.22257782329471507,
+        "benign_false_positive_rate": 0.1302103769883191,
+        "average_precision": 0.7512807428160957,
+        "confusion_labels": [
+          "Benign",
+          "Attack"
+        ],
+        "confusion_matrix": [
+          [
+            28817,
+            4314
+          ],
+          [
+            36437,
+            10432
+          ]
+        ],
+        "per_attack": {
+          "DDoS": {
+            "rows": 46869,
+            "recall": 0.22257782329471507,
+            "known_to_classifier": false
+          }
+        },
+        "threshold": 1.092873039799012,
+        "decision_rule": "score > threshold"
+      }
+    }
+  ],
+  "selection_changed_after_test": false,
+  "claim": "Single final DDoS-label capture. Related DoS classes present in training; not an unseen-Bot or general zero-day benchmark."
+}

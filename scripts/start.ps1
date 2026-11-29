@@ -17,6 +17,20 @@ if (!(Test-Path -LiteralPath 'node_modules')) {
 npm.cmd run build
 Assert-Exit 'Dashboard build'
 $env:PYTHONPATH=Join-Path $projectRoot 'backend'
+$knownBotModel=Join-Path $projectRoot 'models\sentinel-v5.joblib'
+if ([string]::IsNullOrWhiteSpace($env:SENTINEL_MODEL) -and (Test-Path -LiteralPath $knownBotModel)) {
+    $knownBotRecordPath=[System.IO.Path]::ChangeExtension($knownBotModel,'.json')
+    if (Test-Path -LiteralPath $knownBotRecordPath) {
+        $knownBotRecord=Get-Content -LiteralPath $knownBotRecordPath -Raw | ConvertFrom-Json
+        if ($knownBotRecord.model_version -eq 5 -and $knownBotRecord.evaluation_stage -eq 'evaluated_once_after_freeze') {
+            $env:SENTINEL_MODEL=$knownBotModel
+            if ([string]::IsNullOrWhiteSpace($env:SENTINEL_DB)) {
+                $env:SENTINEL_DB=Join-Path $projectRoot 'data\sentinel-v5.sqlite3'
+            }
+            Write-Host 'Using the known-Bot research model. Review its independent 2018 transfer results in Model lab.' -ForegroundColor Green
+        }
+    }
+}
 $improvedModel=Join-Path $projectRoot 'models\sentinel-v3.joblib'
 if ([string]::IsNullOrWhiteSpace($env:SENTINEL_MODEL) -and (Test-Path -LiteralPath $improvedModel)) {
     $recordPath=[System.IO.Path]::ChangeExtension($improvedModel,'.json')

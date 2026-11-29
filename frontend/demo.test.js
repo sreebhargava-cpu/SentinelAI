@@ -27,3 +27,11 @@ test('demo scores are explicitly synthetic and bounded',()=>{
     assert.equal(row.confidence,null);
   }
 });
+
+test('CIC-2018 headers map to the same base feature units',()=>{
+  const csv='Dst Port,Flow Duration,Tot Fwd Pkts,Tot Bwd Pkts,TotLen Fwd Pkts,TotLen Bwd Pkts,Pkt Len Mean,Flow IAT Mean,SYN Flag Cnt,RST Flag Cnt,Protocol\n443,1000,2,3,200,300,100,2000,1,0,17';
+  const [flow]=parseCSV(csv);
+  assert.equal(flow.duration_ms,1);
+  assert.equal(flow.iat_mean_ms,2);
+  assert.equal(flow.protocol,'UDP');
+});
